@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Signing in no longer switches the workspace lock off.** If your account's workspace was last saved by an earlier version, syncing it turned the lock off and removed its password, so the lock button disappeared from the sidebar. Settings an older copy doesn't have now keep this computer's values. If your lock already went missing, turn it back on in **Settings → Security**. Applies on Windows and macOS.
 
 ## [0.1.106] (2026-11-27)
 - **The privacy cover has a pattern.** The panels that privacy mode draws over a service now carry a faint diagonal stripe, so a covered part of the page reads as a privacy screen rather than a blank or broken page. Applies on Windows and macOS.

@@ -275,6 +275,35 @@ describe("sanitizeCloudWorkspace", () => {
     expect(costly?.securityControlsEnabled).toBe(false);
   });
 
+  it("keeps this computer's value for a field an older account copy doesn't have", () => {
+    // Written before the lock, startup and debug settings synced
+    const older = valid();
+    for (const key of [
+      "securityControlsEnabled",
+      "masterPasswordCredential",
+      "lockDelayMinutes",
+      "launchAtStartup",
+    ]) {
+      delete older[key];
+    }
+    older.debugMode = false; // present in the copy, so the copy wins
+    const local = pick(fullStore);
+    const result = sanitizeCloudWorkspace(older, { local });
+    expect(result?.securityControlsEnabled).toBe(true);
+    expect(result?.masterPasswordCredential).toEqual(CREDENTIAL);
+    expect(result?.lockDelayMinutes).toBe(30);
+    expect(result?.launchAtStartup).toBe(true);
+    expect(result?.debugMode).toBe(false);
+    // An explicit "off" in the copy still turns the lock off here
+    const off = sanitizeCloudWorkspace(
+      { ...valid(), securityControlsEnabled: false, masterPasswordCredential: null },
+      { local },
+    );
+    expect(off?.securityControlsEnabled).toBe(false);
+    // Without the local copy, a missing field still falls to the default
+    expect(sanitizeCloudWorkspace(older)?.securityControlsEnabled).toBe(false);
+  });
+
   it("drops automation for missing services, bad specs and bad auto-stops", () => {
     const task = (fullStore.automationTasks as unknown[])[0] as Record<string, unknown>;
     const result = sanitizeCloudWorkspace({

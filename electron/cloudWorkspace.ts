@@ -148,6 +148,22 @@ export interface SanitizeOptions {
   // isn't here), so a computer without the file can't wipe the icon from the
   // one that has it.
   localServices?: readonly Service[];
+  // This computer's workspace. A field the account's copy doesn't have at all
+  // (it was written by a version that didn't sync it yet) keeps this value,
+  // instead of falling to the default and wiping the setting here: an older
+  // copy would otherwise turn the workspace lock off and drop its password.
+  local?: CloudWorkspace;
+}
+
+// The passcode vault has its own merge (seedPasscodes), so it's never filled in
+const NOT_FILLED: ReadonlySet<string> = new Set(["schemaVersion", "passcodeVault"]);
+
+function fillMissing(r: Record<string, unknown>, local: CloudWorkspace): Record<string, unknown> {
+  const filled = { ...r };
+  for (const [key, value] of Object.entries(local)) {
+    if (filled[key] === undefined && !NOT_FILLED.has(key)) filled[key] = value;
+  }
+  return filled;
 }
 
 // Services the same way add-service checks them, one bad or repeated entry
@@ -268,7 +284,7 @@ export function sanitizeCloudWorkspace(
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   if (r.schemaVersion !== 1) return null;
-  return normalize(r, options);
+  return normalize(options.local ? fillMissing(r, options.local) : r, options);
 }
 
 export { workspaceFingerprint, workspaceSize } from "./cloudFingerprint";
