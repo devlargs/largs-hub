@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useCloudStore } from "../../store/cloud";
 import { syncStatusLabel } from "../../lib/cloudReconcile";
+import ConfirmDialog from "../ui/ConfirmDialog";
 import AccountForm from "./AccountForm";
 import { SecondaryButton, Section, SettingRow } from "./controls";
 
@@ -10,6 +11,7 @@ import { SecondaryButton, Section, SettingRow } from "./controls";
 export default function AccountSection() {
   const { status, email, deviceName, lastSyncedAt, error } = useCloudStore();
   const [busy, setBusy] = useState<"sync" | "sign-out" | null>(null);
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   // Re-renders the "Last synced 2 min ago" line as time passes
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -62,7 +64,7 @@ export default function AccountSection() {
         info="Your services and settings sync to this account, including the workspace lock, Launch at startup, the window size, the download folder (when it's inside your home folder) and scheduled automations, which only the computer using the account runs. Saved passcodes are kept in the account instead of on this computer, end to end encrypted with your account password. Custom icon images and the window's position stay on each computer. Web app logins (Gmail, Slack…) don't sync: sign in to each service again on a new computer."
         status={`This device: ${deviceName ?? "this computer"}`}
       >
-        <SecondaryButton onClick={() => void run("sign-out")}>
+        <SecondaryButton onClick={() => setConfirmingSignOut(true)}>
           {busy === "sign-out" ? "Signing out…" : "Sign out"}
         </SecondaryButton>
       </SettingRow>
@@ -76,6 +78,18 @@ export default function AccountSection() {
           {busy === "sync" ? "Syncing…" : "Sync now"}
         </SecondaryButton>
       </SettingRow>
+
+      {/* Signing out stops sync on this computer, so it asks first (issue #160). */}
+      {confirmingSignOut && (
+        <ConfirmDialog
+          title="Sign out?"
+          body={`This computer stops syncing with ${email ?? "your account"}. Your services stay here, and you can sign in again any time.`}
+          confirmLabel="Sign out"
+          tone="danger"
+          onConfirm={() => void run("sign-out")}
+          onClose={() => setConfirmingSignOut(false)}
+        />
+      )}
     </Section>
   );
 }
