@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.110] (2026-11-29)
 - **"Sign in with Google" reuses the Google account you're already signed in to.** When a service you added before (Reddit, say) opens Google's sign-in and isn't signed in to Google yet, it now takes the Google login from your other services (Gmail, for example), so Google shows your account instead of asking for your email and password again. A service already signed in to its own Google account keeps it. Applies on Windows and macOS.
 - **Passcodes are offered in every service on the same website.** A passcode saved for one service is now also offered in any other service that opens the same site, so a renamed service (Messenger called "Gitlab" to hide it) or a second Messenger shows all of its passcodes when you click into the sign-in fields, and in the right-click **Fill passcode** menu. **Offer it in** shows each service's website next to its name so you can tell them apart. Applies on Windows and macOS.
 - **Saved passcodes no longer ask for your computer's password.** On macOS, passcodes were kept through the Keychain, which made macOS ask for your login password after every update; they're now encrypted with a key the app keeps itself, and the ones saved before move over the first time each is used. Windows never asked and is unchanged. Your master password still guards them, and the **Saved passcodes** list in **Settings → Passcodes** now starts folded and opens with a click.
