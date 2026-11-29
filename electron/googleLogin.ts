@@ -7,6 +7,8 @@
 //
 // Pure and Electron-free so it can be unit-tested (test/googleLogin.test.ts).
 
+import { isSignInUrl } from "./signInIdentity";
+
 /** The parts of an Electron Cookie this module reads. */
 export interface StoredCookie {
   name: string;
@@ -100,4 +102,15 @@ export function pickGoogleLoginSource(
   const last = signedIn.find((s) => s.id === lastSignInId && s.signedIn);
   if (last) return last.id;
   return signedIn.find((s) => s.signedIn)?.id ?? null;
+}
+
+/**
+ * Where to reload a page after a Google login was shared into its partition:
+ * the page it's on now, while that is still Google's sign-in page (or the URL
+ * it set out for, before anything committed). Null once the user has moved on,
+ * so a finished sign-in is never thrown back to the start.
+ */
+export function signInReloadUrl(currentUrl: string, startUrl: string): string | null {
+  if (!currentUrl) return isSignInUrl(startUrl) ? startUrl : null;
+  return isSignInUrl(currentUrl) ? currentUrl : null;
 }

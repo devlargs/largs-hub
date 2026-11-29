@@ -5,6 +5,7 @@ import {
   isGoogleLoginCookie,
   isGoogleSignInCookie,
   pickGoogleLoginSource,
+  signInReloadUrl,
   toCookieToSet,
 } from "../electron/googleLogin";
 
@@ -105,5 +106,24 @@ describe("pickGoogleLoginSource", () => {
   it("is null when no service is signed in", () => {
     expect(pickGoogleLoginSource([{ id: "reddit", signedIn: false }], "reddit")).toBeNull();
     expect(pickGoogleLoginSource([], null)).toBeNull();
+  });
+});
+
+describe("signInReloadUrl", () => {
+  const signIn = "https://accounts.google.com/o/oauth2/v2/auth?client_id=x";
+  it("reloads the sign-in page the popup or view is still on", () => {
+    expect(signInReloadUrl(signIn, signIn)).toBe(signIn);
+    const chooser = "https://accounts.google.com/v3/signin/identifier?x=1";
+    expect(signInReloadUrl(chooser, signIn)).toBe(chooser);
+  });
+
+  it("uses the starting URL before anything has committed", () => {
+    expect(signInReloadUrl("", signIn)).toBe(signIn);
+    expect(signInReloadUrl("", "https://www.reddit.com/")).toBeNull();
+  });
+
+  it("leaves a page that has already moved off Google's sign-in alone", () => {
+    expect(signInReloadUrl("https://www.reddit.com/", signIn)).toBeNull();
+    expect(signInReloadUrl("http://accounts.google.com/", signIn)).toBeNull();
   });
 });

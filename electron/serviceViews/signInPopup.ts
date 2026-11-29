@@ -3,6 +3,7 @@ import { applyChromeIdentity } from "../chromeIdentity";
 import { externalWebUrl } from "../externalLinks";
 import { isSignInPopup, mayShowInView } from "../navigationPolicy";
 import { getDeps } from "./state";
+import { attachGoogleLoginShare } from "./googleSignInShare";
 
 // "Sign in with Google" popups, opened as real popup windows.
 //
@@ -39,12 +40,14 @@ export function signInPopupOptions(): Electron.BrowserWindowConstructorOptions {
  * on Google's sign-in pages, like the view), a navigation guard that keeps it
  * on the service and its sign-in hosts, and no nested popups.
  */
-export function attachSignInPopups(view: WebContentsView, serviceHost: string) {
+export function attachSignInPopups(view: WebContentsView, serviceHost: string, serviceId: string) {
   view.webContents.on("did-create-window", (child, details) => {
     if (!isSignInPopup(details.url, details.disposition)) return;
     const contents = child.webContents;
     child.setMenuBarVisibility(false);
     void applyChromeIdentity(contents, details.url);
+    // Its first page may have started loading already, so check it now too.
+    attachGoogleLoginShare(contents, serviceId, details.url);
     // A refused hop leaves the popup on a page that looks like it's still
     // loading, so say which host it was (the URL itself carries sign-in tokens).
     const refuse = (event: Electron.Event, url: string) => {
