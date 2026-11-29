@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Release builds pass the format check again.** The README's feature table is re-aligned to Prettier's style, which had stopped the Release workflow on `main`. The app is unchanged on Windows and macOS.
 - **Signing out asks first.** **Sign out** in **Settings → Account** now opens a confirmation before signing you out, so a stray click no longer stops sync. Applies on Windows and macOS.
 - **Failing CI opens an issue on its own.** When CI, Release or Electron support fails on `main`, a `ci-failure` issue opens with the failed jobs and the end of their logs. Further failures comment on it, and the next passing run closes it. This is the GitHub repository only; the app is unchanged on Windows and macOS.
 - **macOS no longer asks for your login password after an update.** The "Largs Hub wants to use your confidential information stored in Largs Hub Safe Storage" prompt came from the services' saved logins (their cookies), which Chromium encrypted with a Keychain key that macOS asks about every time the unsigned app changes. The app no longer uses the Keychain at all. Because of this, each service asks you to sign in once more after this update. Windows never asked and is unchanged.
