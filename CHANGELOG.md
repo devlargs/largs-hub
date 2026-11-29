@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Custom service icons sync between computers.** An icon you uploaded for a service now travels with your account, so it shows the same on every computer instead of falling back to the built-in icon (or the service's initial) where the image wasn't uploaded. A computer that already has custom icons sends them up after its next sync. Applies on Windows and macOS.
 
 ## [0.1.110] (2026-11-29)
 - **"Sign in with Google" reuses the Google account you're already signed in to.** When a service you added before (Reddit, say) opens Google's sign-in and isn't signed in to Google yet, it now takes the Google login from your other services (Gmail, for example), so Google shows your account instead of asking for your email and password again. A service already signed in to its own Google account keeps it. Applies on Windows and macOS.

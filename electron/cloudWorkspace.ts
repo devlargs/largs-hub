@@ -8,6 +8,7 @@ import { sanitizeRecentEmojis } from "./recentEmojis";
 import { sanitizeStoredPrefs } from "./automationPrefs";
 import { DEFAULT_ZOOM, sanitizeZoom } from "./zoom";
 import { customIconFileName } from "./iconCleanup";
+import { referencedIconFiles, sanitizeCustomIcons } from "./cloudIcons";
 import { restorableTasks, sanitizeAutoStops } from "./automationRestore";
 import { validateSpec } from "./messengerAutomation/validation";
 import { sanitizeVault } from "./passcodes/cloudCrypto";
@@ -30,8 +31,9 @@ import {
 // Synced: SYNCED_KEYS below, copied as they are, plus two that are translated
 // for the other computer (cloudDeviceSettings.ts): the window's size (its
 // position stays here) and the download folder, as a path under the home
-// folder. Never synced, because it only means something on this computer or
-// belongs to this install:
+// folder. Uploaded icon files ride along as data URLs (cloudIcons.ts), and
+// passcodes sealed (passcodes/). Never synced, because it only means
+// something on this computer or belongs to this install:
 //   windowBounds x/y               - this screen's layout
 //   lastActiveServiceId            - where you were on this computer
 //   lastGoogleSignInServiceId      - points at a login, and logins don't sync
@@ -41,7 +43,7 @@ import {
 //   cloudDeviceId                  - identifies this computer to the account
 
 // The workspace keys that aren't a store key of the same name and type
-type TranslatedKey = "windowSize" | "downloadFolderInHome" | "passcodeVault";
+type TranslatedKey = "windowSize" | "downloadFolderInHome" | "passcodeVault" | "customIcons";
 export type SyncedStoreKey = Exclude<CloudWorkspaceKey, TranslatedKey>;
 
 export const SYNCED_KEYS: readonly SyncedStoreKey[] = [
@@ -119,6 +121,7 @@ const DEFAULTS: Omit<CloudWorkspace, "schemaVersion" | "services"> = {
   automationTasks: [],
   automationAutoStops: [],
   passcodeVault: null,
+  customIcons: {},
 };
 
 const BOOLEAN_KEYS = [
@@ -143,8 +146,8 @@ const PERCENT_KEYS = [
 
 export interface SanitizeOptions {
   // Whether an uploaded icon file exists on this computer. A service whose
-  // custom icon isn't here falls back to its built-in icon (icon files don't
-  // sync yet). Left out, every icon is kept as it is.
+  // custom icon isn't here, and doesn't come with the workspace either, falls
+  // back to its built-in icon. Left out, every icon is kept as it is.
   iconExists?: (fileName: string) => boolean;
   // The services already on this computer. A service this computer has a
   // custom icon for keeps it when the cloud copy has none (or one whose file
@@ -212,7 +215,14 @@ function minutes(raw: unknown, fallback: number): number {
 // One canonical shape for both directions, so a workspace read from the store
 // and the same workspace read back from the cloud fingerprint the same.
 function normalize(r: Record<string, unknown>, options: SanitizeOptions): CloudWorkspace {
-  const services = sanitizeServices(r.services, options);
+  // Icons that come with the workspace count as here: cloudApply.ts writes
+  // their files before the services that point at them reach the store.
+  const incomingIcons = sanitizeCustomIcons(r.customIcons);
+  const hasIcon = options.iconExists;
+  const iconExists = hasIcon
+    ? (file: string) => Object.prototype.hasOwnProperty.call(incomingIcons, file) || hasIcon(file)
+    : undefined;
+  const services = sanitizeServices(r.services, { ...options, iconExists });
   const ids = services.map((s) => s.id);
   const workspace: CloudWorkspace = {
     schemaVersion: 1,
@@ -238,6 +248,7 @@ function normalize(r: Record<string, unknown>, options: SanitizeOptions): CloudW
     automationAutoStops: sanitizeAutoStops(r.automationAutoStops, ids),
     // Sealed: main checks its shape here and opens it only with the key
     passcodeVault: sanitizeVault(r.passcodeVault),
+    customIcons: sanitizeCustomIcons(incomingIcons, referencedIconFiles(services)),
   };
   // A lock with no password can't lock anything, so it can't arrive switched on
   workspace.securityControlsEnabled =

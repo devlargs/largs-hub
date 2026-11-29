@@ -90,6 +90,7 @@ describe("pickCloudWorkspace", () => {
         "windowSize",
         "downloadFolderInHome",
         "passcodeVault",
+        "customIcons",
         ...SYNCED_KEYS,
       ].sort(),
     );
@@ -272,6 +273,20 @@ describe("sanitizeCloudWorkspace", () => {
       { iconExists: (file) => file === "here.png" },
     );
     expect(result?.services.map((s) => s.icon)).toEqual(["custom:here.png", "slack.png"]);
+  });
+
+  it("keeps a custom icon whose file comes with the workspace (issue #157)", () => {
+    const icon = "data:image/png;base64,iVBORw0KGgo=";
+    const result = sanitizeCloudWorkspace(
+      {
+        ...valid(),
+        services: [service("a", { icon: "custom:abc-123.png" })],
+        customIcons: { "abc-123.png": icon, "unused.png": icon, "bad.png": "data:text/html,x" },
+      },
+      { iconExists: () => false },
+    );
+    expect(result?.services[0].icon).toBe("custom:abc-123.png");
+    expect(result?.customIcons).toEqual({ "abc-123.png": icon });
   });
 
   it("switches the lock off when it arrives without a usable password", () => {

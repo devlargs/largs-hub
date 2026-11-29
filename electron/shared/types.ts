@@ -384,6 +384,10 @@ export interface CloudWorkspace {
   automationAutoStops: AutoStopState[];
   // Saved passcodes, end to end encrypted (null: none saved with the account)
   passcodeVault: CloudPasscodeVault | null;
+  // Uploaded service icons as data URLs, keyed by their file name in
+  // custom-icons/, so a "custom:<file>" icon shows on every computer
+  // (electron/cloudIcons.ts). Only files a service points at.
+  customIcons: Record<string, string>;
 }
 
 export type CloudWorkspaceKey = Exclude<keyof CloudWorkspace, "schemaVersion">;

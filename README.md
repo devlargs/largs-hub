@@ -134,9 +134,10 @@ Accounts are optional. Signed out, Largs Hub works exactly as it always has, wit
 
 **Settings → Account** lets you create an account with an email and password (at least 8 characters), sign in, reset a forgotten password by email, and sign out. Signed in, your workspace is saved to your account and changes sync a couple of seconds after you make them. Signing in on a new computer, Windows or Mac, brings back the same services in the same order, with the same names, addresses and switches, and the synced settings.
 
-**What syncs:** your services (with their per-service switches and zoom), every General setting including **Launch at startup**, the Downloads settings, the privacy cover settings (including the pattern), the workspace lock (whether it's on, the master password, **Lock after** and **Don't lock automatically**), debug mode, the window's size and whether it's maximized, saved message lists, recent emojis, each service's automation panel settings, and scheduled automations.
+**What syncs:** your services (with their per-service switches, zoom and custom icon images), every General setting including **Launch at startup**, the Downloads settings, the privacy cover settings (including the pattern), the workspace lock (whether it's on, the master password, **Lock after** and **Don't lock automatically**), debug mode, the window's size and whether it's maximized, saved message lists, recent emojis, each service's automation panel settings, and scheduled automations.
 
 - **Download folder.** It syncs as a folder inside your home folder, so `C:\Users\you\Downloads\Hub` on Windows becomes `~/Downloads/Hub` on a Mac, and it's created if it isn't there yet. A folder outside your home folder (another drive, a USB stick) stays on the computer that chose it. A folder inside app data (`AppData`, `Library`) or a hidden folder is never taken from the account.
+- **Custom icons.** An uploaded icon travels with the account, so the service shows the same picture on Windows and macOS. An icon too big to sync is scaled down to 128px or smaller first (the sidebar shows it much smaller); a very large GIF, WebP, SVG or ICO that can't be scaled stays on the computer it was uploaded on.
 - **Window.** Its size syncs and is used the next time the window opens; where it sits on the screen stays on each computer.
 - **Workspace lock.** Turning it on or off, or changing the master password, on one computer does the same on the others; turning it off elsewhere unlocks a computer that's at the lock screen. Only the password's salted hash is stored, never the password.
 - **Passcodes.** Signed in, saved passcodes live in your account and not on the computer's disk. They're end to end encrypted: a random key encrypts them, and the account stores that key only locked with your account password (PBKDF2-SHA-256, 600,000 rounds, then AES-256-GCM), which never leaves the app, so neither the sync server nor anyone with access to the database can read them, or even their names. Signing in unlocks them on that computer. To skip asking again at every start, the unlocked key (not the passcodes) is kept encrypted on the computer (Windows data protection; on macOS a key the app keeps) and removed when you sign out. Passcodes saved on a computer before signing in move into the account and off that computer. On a computer that was already signed in, **Settings → Passcodes** asks for your account password once. If you reset your password by email, passcodes saved under the old one can't be recovered: **Start over with no passcodes** clears them. Signing out removes them from the computer; they stay in your account.
@@ -146,7 +147,6 @@ Accounts are optional. Signed out, Largs Hub works exactly as it always has, wit
 
 - **Web app logins.** Gmail, Slack and the rest keep their cookies on each computer. On a new computer your services come back, but you sign in to each one again.
 - **The window's position** and the wrong-password attempt count.
-- **Custom icon images.** A service with an uploaded icon shows its built-in icon on a computer that doesn't have the image.
 
 **One computer at a time.** When you start using your account on another computer, this one locks within a couple of seconds and shows which computer has it (for example "DESKTOP-1 (Windows) is using this account"). Your services are paused behind that screen. **Use Largs Hub here** takes the account back: the other computer locks, and this one loads the latest workspace and unlocks. **Sign out on this device** signs out instead and keeps your services here. With the workspace lock on, the master password screen comes after. A launch at sign-in never takes the account from the computer you're using: on Windows the app knows it was started at sign-in; on macOS that's reported by the system, which recent versions may not do, in which case the Mac takes the account as if you'd opened it.
 
@@ -238,6 +238,8 @@ largs-hub/
 │   ├── ipc/                  # services (incl. the context menu), settings, security, cloud, passcode & list-group IPC
 │   ├── cloudWorkspace.ts     # What syncs with an account, and the checks on a workspace from the cloud
 │   ├── cloudApply.ts         # Applying a synced workspace: store, views, tray, lock
+│   ├── cloudIcons.ts         # Rules for uploaded icons carried in the synced workspace
+│   ├── customIconSync.ts     # Reading and writing those icon files
 │   ├── passcodes/            # Saved passcodes: encrypted on the computer signed out, end to end encrypted in the account signed in
 │   └── shared/               # Types, layout constants, shortcut, sidebar-visibility and remote-lock rules shared with the renderer
 ├── src/                      # React renderer
