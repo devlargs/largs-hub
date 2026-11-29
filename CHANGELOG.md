@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **The workspace lock survives the update.** Signed in to an account, the first launch after updating to v0.1.105 or later could open unlocked, with the lock switched off and the master password gone, because the account's copy of the workspace was saved by an older version that didn't sync the lock yet. Settings missing from the account's copy now keep this computer's own values instead of falling back to the defaults. If the lock was already switched off this way, turn it back on and set a password again in **Settings → Security**. Applies on Windows and macOS.
 
 ## [0.1.106] (2026-11-27)
 - **The privacy cover has a pattern.** The panels that privacy mode draws over a service now carry a faint diagonal stripe, so a covered part of the page reads as a privacy screen rather than a blank or broken page. Applies on Windows and macOS.

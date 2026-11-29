@@ -148,6 +148,11 @@ export interface SanitizeOptions {
   // isn't here), so a computer without the file can't wipe the icon from the
   // one that has it.
   localServices?: readonly Service[];
+  // This computer's own workspace (pickCloudWorkspace). A field the cloud copy
+  // doesn't have at all keeps this value instead of the default: a copy saved
+  // by an older version has no lock fields, and the defaults ("lock off, no
+  // password") would switch this computer's lock off (issue #152).
+  local?: CloudWorkspace;
 }
 
 // Services the same way add-service checks them, one bad or repeated entry
@@ -266,9 +271,24 @@ export function sanitizeCloudWorkspace(
   options: SanitizeOptions = {},
 ): CloudWorkspace | null {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
-  const r = raw as Record<string, unknown>;
-  if (r.schemaVersion !== 1) return null;
-  return normalize(r, options);
+  if ((raw as Record<string, unknown>).schemaVersion !== 1) return null;
+  return normalize(withLocalFallback(raw as Record<string, unknown>, options.local), options);
+}
+
+// Fields missing from the cloud copy (Firestore drops undefined, so missing
+// means absent) are filled from this computer's workspace. Passcodes are left
+// out: passcodes/ decides what an account without a vault means.
+function withLocalFallback(
+  r: Record<string, unknown>,
+  local: CloudWorkspace | undefined,
+): Record<string, unknown> {
+  if (!local) return r;
+  const filled: Record<string, unknown> = { ...r };
+  for (const [key, value] of Object.entries(local)) {
+    if (key === "passcodeVault" || key === "schemaVersion") continue;
+    if (filled[key] === undefined) filled[key] = value;
+  }
+  return filled;
 }
 
 export { workspaceFingerprint, workspaceSize } from "./cloudFingerprint";

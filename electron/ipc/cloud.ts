@@ -155,6 +155,7 @@ export function registerCloudIpc(d: CloudIpcDeps) {
       const workspace = sanitizeCloudWorkspace(raw, {
         iconExists: customIconExists,
         localServices: store.get("services"),
+        local: pickCloudWorkspace(store.store, os.homedir()),
       });
       if (!workspace) return { ok: false, error: "The account's workspace couldn't be read." };
 

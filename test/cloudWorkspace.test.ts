@@ -275,6 +275,35 @@ describe("sanitizeCloudWorkspace", () => {
     expect(costly?.securityControlsEnabled).toBe(false);
   });
 
+  it("keeps this computer's lock when an older cloud copy has no lock fields (#152)", () => {
+    const local = pick(fullStore);
+    const old = valid();
+    for (const key of [
+      "securityControlsEnabled",
+      "masterPasswordCredential",
+      "launchAtStartup",
+      "automationTasks",
+    ]) {
+      delete old[key];
+    }
+    const result = sanitizeCloudWorkspace(old, { local });
+    expect(result?.securityControlsEnabled).toBe(true);
+    expect(result?.masterPasswordCredential).toEqual(CREDENTIAL);
+    expect(result?.launchAtStartup).toBe(true);
+    expect(result?.automationTasks).toEqual(local.automationTasks);
+    // Without this computer's workspace, missing still means the default
+    expect(sanitizeCloudWorkspace(old)?.securityControlsEnabled).toBe(false);
+  });
+
+  it("still applies a lock switched off on another computer", () => {
+    const result = sanitizeCloudWorkspace(
+      { ...valid(), securityControlsEnabled: false, masterPasswordCredential: null },
+      { local: pick(fullStore) },
+    );
+    expect(result?.securityControlsEnabled).toBe(false);
+    expect(result?.masterPasswordCredential).toBeNull();
+  });
+
   it("drops automation for missing services, bad specs and bad auto-stops", () => {
     const task = (fullStore.automationTasks as unknown[])[0] as Record<string, unknown>;
     const result = sanitizeCloudWorkspace({
