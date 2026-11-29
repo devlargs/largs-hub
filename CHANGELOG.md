@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.113] (2026-11-29)
 - **Releases no longer get stuck behind a docs-only fix.** The Release workflow used to skip any push that only touched docs or CI files, so when a release failed and the fix was such a commit, the code changes before it never shipped. It now runs on every push to `main` and releases whenever anything outside docs and CI changed since the last release. This is the GitHub repository only; the app is unchanged on Windows and macOS.
 - **Release builds pass the format check again.** The README's feature table is re-aligned to Prettier's style, which had stopped the Release workflow on `main`. The app is unchanged on Windows and macOS.
 - **Signing out asks first.** **Sign out** in **Settings → Account** now opens a confirmation before signing you out, so a stray click no longer stops sync. Applies on Windows and macOS.
