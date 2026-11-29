@@ -11,6 +11,7 @@ import { customIconFileName } from "./iconCleanup";
 import { restorableTasks, sanitizeAutoStops } from "./automationRestore";
 import { validateSpec } from "./messengerAutomation/validation";
 import { sanitizeVault } from "./passcodes/cloudCrypto";
+import { DEFAULT_PRIVACY_PATTERN, sanitizePrivacyPattern } from "./shared/privacyPatterns";
 import {
   DEFAULT_WINDOW_SIZE,
   sanitizeCloudCredential,
@@ -56,6 +57,7 @@ export const SYNCED_KEYS: readonly SyncedStoreKey[] = [
   "privacyOpacity",
   "privacyHorizontalPercent",
   "privacyHorizontalOpacity",
+  "privacyPattern",
   "serviceZoom",
   "messageListGroups",
   "recentEmojis",
@@ -100,6 +102,7 @@ const DEFAULTS: Omit<CloudWorkspace, "schemaVersion" | "services"> = {
   privacyOpacity: 100,
   privacyHorizontalPercent: 0,
   privacyHorizontalOpacity: 100,
+  privacyPattern: DEFAULT_PRIVACY_PATTERN,
   serviceZoom: {},
   messageListGroups: [],
   recentEmojis: [],
@@ -219,6 +222,7 @@ function normalize(r: Record<string, unknown>, options: SanitizeOptions): CloudW
       r.hibernateInactiveMinutes,
       DEFAULTS.hibernateInactiveMinutes,
     ),
+    privacyPattern: sanitizePrivacyPattern(r.privacyPattern),
     serviceZoom: sanitizeServiceZoom(r.serviceZoom, ids),
     messageListGroups: sanitizeStoredGroups(r.messageListGroups),
     recentEmojis: sanitizeRecentEmojis(r.recentEmojis),

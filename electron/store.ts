@@ -11,6 +11,7 @@ import type {
   Service,
 } from "./shared/types";
 import type { StoredPasscode } from "./passcodes/vault";
+import { DEFAULT_PRIVACY_PATTERN, type PrivacyPatternId } from "./shared/privacyPatterns";
 
 // Persistent app state (electron-store) and the shapes stored in it.
 // The Service interface is intentionally duplicated in preload.ts and
@@ -53,6 +54,8 @@ export interface StoreSchema {
   privacyOpacity: number;
   privacyHorizontalPercent: number;
   privacyHorizontalOpacity: number;
+  // The faint pattern both covers carry ("none" for a plain cover)
+  privacyPattern: PrivacyPatternId;
   // Settings → Developer: lets DevTools be opened in a packaged build, while
   // the workspace is unlocked (devTools.ts)
   debugMode: boolean;
@@ -127,6 +130,7 @@ export const store = new Store<StoreSchema>({
     privacyOpacity: 100,
     privacyHorizontalPercent: 0,
     privacyHorizontalOpacity: 100,
+    privacyPattern: DEFAULT_PRIVACY_PATTERN,
     debugMode: false,
     serviceZoom: {},
     messageListGroups: [],

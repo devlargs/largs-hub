@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Choose the privacy cover's pattern.** **Settings → Privacy → Cover pattern** picks the faint pattern the privacy covers carry: diagonal stripes (the default), crosshatch, horizontal lines, grid, dots, or **No pattern** for a plain cover. A swatch shows the one you picked, and it syncs with your account. Applies on Windows and macOS.
 
 ## [0.1.107] (2026-11-29)
 - **A master password can be as short as 4 characters.** The workspace lock used to ask for at least 6, so a 4-digit PIN was refused. Repeated wrong guesses at the lock screen still make you wait. Applies on Windows and macOS.

@@ -51,6 +51,7 @@ const fullStore = {
   privacyOpacity: 90,
   privacyHorizontalPercent: 10,
   privacyHorizontalOpacity: 80,
+  privacyPattern: "dots",
   debugMode: true,
   serviceZoom: { a: 1.25 },
   messageListGroups: [],
@@ -186,6 +187,15 @@ describe("sanitizeCloudWorkspace", () => {
       privacyHorizontalPercent: 34,
       privacyHorizontalOpacity: 100,
     });
+  });
+
+  it("keeps a known privacy pattern and defaults an unknown one", () => {
+    expect(sanitizeCloudWorkspace({ ...valid(), privacyPattern: "none" })?.privacyPattern).toBe(
+      "none",
+    );
+    expect(sanitizeCloudWorkspace({ ...valid(), privacyPattern: "plaid" })?.privacyPattern).toBe(
+      "diagonal",
+    );
   });
 
   it("sanitizes the lock delay and the hibernation time", () => {
