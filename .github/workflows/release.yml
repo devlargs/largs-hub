@@ -1,16 +1,15 @@
 name: Release
 
 on:
+  # Every push to main runs the version job, which decides whether there is
+  # anything to ship (see "Check for unreleased code" below). This used to be a
+  # `paths-ignore` filter, but that only looks at the files in the push itself:
+  # when a release failed and the fix was a docs-only commit (a README
+  # reformat, say), the filter skipped the run and the code commits before it
+  # never shipped.
   push:
     branches: [main]
-    # A docs or CI commit shouldn't mint a version, publish an installer and
-    # prompt every user to update. Code changes still release automatically.
-    paths-ignore:
-      - "**.md"
-      - ".github/**"
-      - ".vscode/**"
-      - "LICENSE"
-  # Ship a release for an ignored-path commit (or re-run a failed one) on demand.
+  # Release on demand, even when only ignored paths changed.
   workflow_dispatch:
 
 permissions:
@@ -41,10 +40,14 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       date: ${{ steps.version.outputs.date }}
       sha: ${{ steps.version.outputs.sha }}
+      release: ${{ steps.changes.outputs.release }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
+          # Full history and tags, to diff against the last release's tag.
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Compute next patch version
         id: version
@@ -55,10 +58,41 @@ jobs:
           echo "version=$MAJOR.$MINOR.$((PATCH + 1))" >> "$GITHUB_OUTPUT"
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
 
+      # A docs or CI change shouldn't mint a version, publish an installer and
+      # prompt every user to update. So a push releases only when something
+      # outside these paths changed since the last release's tag, counting every
+      # commit since then, not only the ones in this push. A release that failed
+      # is therefore retried by the next push, whatever that push touches.
+      - name: Check for unreleased code
+        id: changes
+        run: |
+          LAST_TAG="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "Manual run: releasing"
+            RELEASE=true
+          elif ! git rev-parse -q --verify "refs/tags/$LAST_TAG" > /dev/null; then
+            echo "No tag $LAST_TAG for the current version: releasing"
+            RELEASE=true
+          else
+            CHANGED=$(git diff --name-only "$LAST_TAG" HEAD \
+              | grep -Ev '(\.md$|^\.github/|^\.vscode/|^LICENSE$)' || true)
+            if [ -n "$CHANGED" ]; then
+              echo "Unreleased changes since $LAST_TAG:"
+              echo "$CHANGED"
+              RELEASE=true
+            else
+              echo "Only docs/CI changes since $LAST_TAG: nothing to release"
+              RELEASE=false
+            fi
+          fi
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+
   # Typecheck, lint, format and tests, the same as CI. The in-app updater offers
   # every release to every user, so a commit that fails them must not ship.
+  # Skipping this skips everything after it: build and release need it.
   checks:
     needs: version
+    if: needs.version.outputs.release == 'true'
     uses: ./.github/workflows/checks.yml
     with:
       ref: ${{ needs.version.outputs.sha }}
