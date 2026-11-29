@@ -1,3 +1,4 @@
+import "./macKeychain"; // first: Chromium switches must be set before anything else runs
 import { app, BrowserWindow, net, session } from "electron";
 import { pathToFileURL } from "url";
 import { customIconsDir, resolveCustomIconPath, sweepOrphanedIcons } from "./customIcons";

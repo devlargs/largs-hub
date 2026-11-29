@@ -7,8 +7,9 @@ import type { PasscodeCrypto } from "./vault";
 // Windows: safeStorage (DPAPI), which never asks for anything. macOS: a key the
 // app keeps in its own store (appKeyCrypto.ts), because safeStorage's Keychain
 // item makes an unsigned app ask for the login password after every update
-// (issue #155). Passcodes saved through the Keychain before still read, and
-// move to the app's key the first time each one is read.
+// (issue #155). Passcodes saved through the Keychain before move to the app's
+// key the first time each one is read; since the app stopped using the real
+// Keychain (macKeychainPolicy.ts, #158) an old one that can't be read is skipped.
 
 let appKey: Buffer | null = null;
 
