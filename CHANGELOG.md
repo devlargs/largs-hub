@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **A master password can be as short as 4 characters.** The workspace lock used to ask for at least 6, so a 4-digit PIN was refused. Repeated wrong guesses at the lock screen still make you wait. Applies on Windows and macOS.
 - **The workspace lock survives the update.** Signed in to an account, the first launch after updating to v0.1.105 or later could open unlocked, with the lock switched off and the master password gone, because the account's copy of the workspace was saved by an older version that didn't sync the lock yet. Settings missing from the account's copy now keep this computer's own values instead of falling back to the defaults. If the lock was already switched off this way, turn it back on and set a password again in **Settings → Security**. Applies on Windows and macOS.
 
 ## [0.1.106] (2026-11-27)
