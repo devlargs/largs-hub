@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- **Passcodes are offered in every service on the same website.** A passcode saved for one service is now also offered in any other service that opens the same site, so a renamed service (Messenger called "Gitlab" to hide it) or a second Messenger shows all of its passcodes when you click into the sign-in fields, and in the right-click **Fill passcode** menu. **Offer it in** shows each service's website next to its name so you can tell them apart. Applies on Windows and macOS.
+- **Saved passcodes no longer ask for your computer's password.** On macOS, passcodes were kept through the Keychain, which made macOS ask for your login password after every update; they're now encrypted with a key the app keeps itself, and the ones saved before move over the first time each is used. Windows never asked and is unchanged. Your master password still guards them, and the **Saved passcodes** list in **Settings → Passcodes** now starts folded and opens with a click.
 
 ## [0.1.109] (2026-11-29)
 - **Choose the privacy cover's pattern.** **Settings → Privacy → Cover pattern** picks the faint pattern the privacy covers carry: diagonal stripes (the default), crosshatch, horizontal lines, grid, dots, or **No pattern** for a plain cover. A swatch shows the one you picked, and it syncs with your account. Applies on Windows and macOS.

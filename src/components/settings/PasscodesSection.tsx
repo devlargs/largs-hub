@@ -8,8 +8,8 @@ import PasscodesUnlock from "./PasscodesUnlock";
 import { SecondaryButton, Section } from "./controls";
 
 const USE =
-  "Save PINs, passwords and other codes. They're offered when you click into a sign-in field of the service they're saved for, or right-click any text field and choose Fill passcode. Copy puts one on the clipboard and clears it after 30 seconds.";
-const LOCAL_INFO = `${USE} Each passcode is encrypted by your computer's own keychain (Windows: your account's data protection; macOS: the Keychain), so it can only be read on this computer, under your account. Turn on Add Security Controls to keep them behind your master password.`;
+  "Save PINs, passwords and other codes. They're offered when you click into a sign-in field of the service they're saved for (or another service on the same website, even a renamed one), or right-click any text field and choose Fill passcode. Copy puts one on the clipboard and clears it after 30 seconds.";
+const LOCAL_INFO = `${USE} Each passcode is encrypted on this computer (Windows: your account's data protection; macOS: a key the app keeps, so macOS never asks for your login password). The list stays folded until you open it; turn on Add Security Controls to keep them behind your master password.`;
 const ACCOUNT_INFO = `${USE} Signed in, they're saved in your account and nowhere on this computer, encrypted end to end with a key only your account password unlocks, so not even the sync server can read them. They follow you to every computer you sign in on.`;
 
 // Settings → Passcodes. The list holds names and usernames only; the passcodes
@@ -26,6 +26,9 @@ export default function PasscodesSection() {
   const [removing, setRemoving] = useState<Passcode | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // Closed until you open it, each time Settings opens (issue #155): the list
+  // stays off screen unless you want it, without asking for another password.
+  const [expanded, setExpanded] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -63,11 +66,42 @@ export default function PasscodesSection() {
     <>
       <Section title="Passcodes">
         <div className="py-2 @lg:px-3.5 @lg:py-3">
-          <div className="flex items-center justify-between gap-3" style={{ marginBottom: 10 }}>
+          <div
+            className="flex items-center justify-between gap-3"
+            style={{ marginBottom: expanded ? 10 : 0 }}
+          >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((v) => !v)}
+                className="flex items-center gap-1.5 text-sm font-medium cursor-pointer hover:brightness-125"
+                style={{ color: "var(--text-primary)" }}
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                  style={{
+                    transform: expanded ? "rotate(90deg)" : undefined,
+                    transition: "transform 120ms ease",
+                  }}
+                >
+                  <path
+                    d="M4.5 2.5 8 6l-3.5 3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
                 Saved passcodes
-              </span>
+                {state.passcodes.length > 0 && (
+                  <span style={{ color: "var(--text-muted)" }}>({state.passcodes.length})</span>
+                )}
+              </button>
               <InfoPopover
                 label="Saved passcodes"
                 text={state.account ? ACCOUNT_INFO : LOCAL_INFO}
@@ -78,7 +112,7 @@ export default function PasscodesSection() {
             )}
           </div>
 
-          {state.account === "needs-password" ? (
+          {!expanded ? null : state.account === "needs-password" ? (
             <PasscodesUnlock onUnlocked={reload} />
           ) : state.account === "waiting" ? (
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>

@@ -64,6 +64,23 @@ describe("createPasscodeVault", () => {
     expect(vault.reveal("id-1")).toBe("123456");
   });
 
+  it("re-encrypts a passcode saved the old way once it has been read", () => {
+    // "New" format: prefixed with "N:"; anything else is the old one
+    const migrating: PasscodeCrypto = {
+      isEncryptionAvailable: () => true,
+      encryptString: (value) => Buffer.from(`N:${value}`),
+      decryptString: (buffer) => buffer.toString().replace(/^N:/, ""),
+      isCurrent: (buffer) => buffer.toString().startsWith("N:"),
+    };
+    const old = Buffer.from("1234").toString("base64");
+    const { vault, stored } = setup(migrating, [
+      { id: "a", label: "PIN", username: "", serviceId: null, secret: `enc:${old}` },
+    ]);
+    expect(vault.reveal("a")).toBe("1234");
+    expect(Buffer.from(stored()[0].secret.slice(4), "base64").toString()).toBe("N:1234");
+    expect(vault.reveal("a")).toBe("1234");
+  });
+
   it("keeps the saved passcode when an edit leaves it blank", () => {
     const { vault, tick } = setup();
     vault.save({ label: "Bank", username: "me", serviceId: null, secret: "s3cret" }, SERVICES);
@@ -228,6 +245,25 @@ describe("passcodesForService", () => {
       p("5", "apple", "svc-a"),
     ];
     expect(passcodesForService(list, "svc-a").map((x) => x.id)).toEqual(["5", "2", "3", "1"]);
+  });
+
+  it("puts passcodes of services on the same site after its own", () => {
+    const p = (id: string, label: string, serviceId: string | null) => ({
+      id,
+      label,
+      username: "",
+      serviceId,
+      createdAt: 0,
+      updatedAt: 0,
+    });
+    const list = [
+      p("1", "all", null),
+      p("2", "b", "svc-b"),
+      p("3", "a", "svc-a"),
+      p("4", "c", "svc-c"),
+    ];
+    const related = new Set(["svc-a", "svc-b"]);
+    expect(passcodesForService(list, "svc-a", related).map((x) => x.id)).toEqual(["3", "2", "1"]);
   });
 });
 

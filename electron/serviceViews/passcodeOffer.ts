@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import { Menu, type WebContentsView } from "electron";
+import { store } from "../store";
 import { passcodeVault, typeInto } from "../passcodes";
+import { servicesOnSameSite } from "./passcodeSites";
 import { getDeps, viewState } from "./state";
 import {
   PASSCODE_OFFER_WORLD_ID,
@@ -12,8 +14,9 @@ import {
 
 // Offers a saved passcode as soon as you click into a login field, without a
 // right-click: a native menu opens under the field (HTML can't draw above the
-// view) listing the passcodes saved for this service. The page script and the
-// rules live in passcodeOfferScript.ts. Nothing is decrypted until an item is
+// view) listing the passcodes saved for this service, or for another service
+// on the same site (a renamed or duplicated one, passcodeSites.ts). The page
+// script and the rules live in passcodeOfferScript.ts. Nothing is decrypted until an item is
 // clicked, and nothing is offered while the workspace is locked, the window is
 // in the background or this service isn't the one on screen.
 export function attachPasscodeOffer(view: WebContentsView, serviceId: string) {
@@ -37,7 +40,8 @@ export function attachPasscodeOffer(view: WebContentsView, serviceId: string) {
     const focus = parseLoginFieldFocus(details.message, token);
     if (!focus || !canOffer(view, serviceId)) return;
 
-    const passcodes = passcodesToOffer(passcodeVault.list(), serviceId, focus.kind);
+    const related = servicesOnSameSite(store.get("services"), serviceId, contents.getURL());
+    const passcodes = passcodesToOffer(passcodeVault.list(), serviceId, focus.kind, related);
     const mainWindow = getDeps()?.getMainWindow();
     if (passcodes.length === 0 || !mainWindow) return;
 

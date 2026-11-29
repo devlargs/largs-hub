@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import type { Passcode, PasscodesResult, Service } from "../../types";
 import Modal from "../ui/Modal";
 import PasswordInput from "../ui/PasswordInput";
-import { ALL_SERVICES_LABEL, buildPasscodeDraft } from "../../lib/passcodes";
+import { ALL_SERVICES_LABEL, buildPasscodeDraft, serviceOptionLabel } from "../../lib/passcodes";
 
 // Adds a passcode, or edits one. When editing, the saved passcode is never
 // shown (it doesn't leave the main process): the field starts empty, and
@@ -126,7 +126,7 @@ export default function PasscodeDialog({
                 <option value="">{ALL_SERVICES_LABEL}</option>
                 {services.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name}
+                    {serviceOptionLabel(s)}
                   </option>
                 ))}
               </select>

@@ -83,6 +83,18 @@ describe("passcodesToOffer", () => {
   it("offers nothing for a service with no passcodes of its own", () => {
     expect(passcodesToOffer(list, "svc-c", "password")).toEqual([]);
   });
+
+  it("also offers passcodes of related services on the same site, its own first", () => {
+    const related = new Set(["svc-a", "svc-b"]);
+    expect(passcodesToOffer(list, "svc-b", "password", related).map((p) => p.label)).toEqual([
+      "other",
+      "Alpha",
+      "zeta",
+    ]);
+    expect(passcodesToOffer(list, "svc-b", "username", related).map((p) => p.label)).toEqual([
+      "Alpha",
+    ]);
+  });
 });
 
 describe("offerMenuPosition", () => {
