@@ -1,0 +1,197 @@
+name: CI failure issues
+
+# Opens an issue when a watched workflow fails on a watched branch, comments on
+# that issue for every further failure, and closes it when the same workflow
+# passes again. Issues are matched by a hidden marker in the body, never by title:
+#   <!-- ci-failure-tracker: workflow_id=<id>; branch=<branch> -->
+#
+# NOTE: `workflow_run` only fires for the copy of this file on the default
+# branch (main). Edits on another branch do nothing until they are merged.
+on:
+  workflow_run:
+    # Workflow `name:` values to watch. Never list this workflow itself.
+    # "Checks" is reusable (workflow_call) and reports through CI/Release, and
+    # "Auto-assign issues" runs on issue events, so neither is listed here.
+    workflows: ["CI", "Release", "Electron support"]
+    types: [completed]
+    # Branches to watch. Add more here, e.g. [main, release/*].
+    branches: [main]
+
+permissions:
+  issues: write
+  actions: read
+  contents: read
+
+# One tracker run per workflow + branch at a time, queued rather than
+# cancelled, so two failures can't both decide to open a new issue.
+concurrency:
+  group: ci-failure-${{ github.event.workflow_run.workflow_id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const LABEL = "ci-failure";
+            const LOG_LINES = 80;
+            // GitHub rejects bodies over 65,536 characters; stay well below it.
+            const BODY_LIMIT = 60000;
+
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            const branch = run.head_branch;
+            const marker = `<!-- ci-failure-tracker: workflow_id=${run.workflow_id}; branch=${branch} -->`;
+            const shortSha = run.head_sha.slice(0, 7);
+            const commitUrl = `${context.serverUrl}/${owner}/${repo}/commit/${run.head_sha}`;
+
+            core.info(`Run ${run.id} of "${run.name}" on ${branch}: conclusion=${run.conclusion}`);
+
+            // Create the label once; a 422 means another run just made it.
+            async function ensureLabel() {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name: LABEL });
+                core.info(`Label "${LABEL}" exists`);
+              } catch (err) {
+                if (err.status !== 404) throw err;
+                try {
+                  await github.rest.issues.createLabel({
+                    owner, repo, name: LABEL, color: "d73a4a",
+                    description: "A watched workflow is failing (opened by ci-failure-issues.yml)",
+                  });
+                  core.info(`Created label "${LABEL}"`);
+                } catch (e) {
+                  if (e.status !== 422) throw e;
+                }
+              }
+            }
+
+            // The open ci-failure issue carrying this workflow + branch marker.
+            async function findTrackingIssue() {
+              const issues = await github.paginate(github.rest.issues.listForRepo, {
+                owner, repo, state: "open", labels: LABEL, per_page: 100,
+              });
+              const match = issues
+                .filter((i) => !i.pull_request && (i.body || "").includes(marker))
+                .sort((a, b) => a.number - b.number)[0];
+              core.info(match ? `Found tracking issue #${match.number}` : "No open tracking issue");
+              return match;
+            }
+
+            // Strip ANSI colour codes and the leading timestamps from a job log,
+            // and keep the last LOG_LINES lines.
+            function cleanLog(text) {
+              const lines = text
+                .replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, "")
+                .split(/\r?\n/)
+                .map((l) => l.replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z ?/, ""));
+              while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+              // A run of 4+ backticks would close the fence the log sits in.
+              return lines.slice(-LOG_LINES).join("\n").replace(/`{4,}/g, "```");
+            }
+
+            async function fetchLog(job) {
+              try {
+                const { data } = await github.rest.actions.downloadJobLogsForWorkflowRun({
+                  owner, repo, job_id: job.id,
+                });
+                const text = typeof data === "string" ? data : new TextDecoder().decode(data);
+                return cleanLog(text);
+              } catch (err) {
+                core.info(`Could not fetch log for job ${job.id}: ${err.message}`);
+                return null;
+              }
+            }
+
+            // Run details, failed jobs and (budget permitting) their log tails.
+            async function describeFailure() {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                owner, repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100,
+              });
+              const failed = jobs.filter((j) => ["failure", "timed_out"].includes(j.conclusion));
+              core.info(`${failed.length} failed job(s) of ${jobs.length}`);
+
+              const message = (run.head_commit?.message || "").split("\n")[0];
+              const parts = [
+                `**Workflow:** ${run.name}`,
+                `**Run:** ${run.html_url}`,
+                `**Branch:** \`${branch}\``,
+                `**Commit:** [\`${shortSha}\`](${commitUrl}) ${message}`,
+                `**Triggered by:** @${run.triggering_actor?.login || run.actor?.login || "unknown"}`,
+                `**Event:** \`${run.event}\``,
+                `**Attempt:** ${run.run_attempt}`,
+                "",
+                "### Failed jobs",
+              ];
+              if (!failed.length) parts.push("_No failed jobs were reported for this run._");
+              for (const job of failed) {
+                const steps = (job.steps || [])
+                  .filter((s) => ["failure", "timed_out"].includes(s.conclusion))
+                  .map((s) => `\`${s.name}\``);
+                parts.push(`- [${job.name}](${job.html_url})${steps.length ? ` — failed step(s): ${steps.join(", ")}` : ""}`);
+              }
+
+              let text = parts.join("\n");
+              for (const job of failed) {
+                const log = await fetchLog(job);
+                const block = log === null
+                  ? `\n\n_Could not fetch the log for **${job.name}**._`
+                  : `\n\n<details><summary>Last ${LOG_LINES} log lines: ${job.name}</summary>\n\n\`\`\`\`text\n${log}\n\`\`\`\`\n\n</details>`;
+                // Whole blocks only, so a cut never leaves an open fence or <details>.
+                if (text.length + block.length > BODY_LIMIT - 500) {
+                  text += `\n\n_Log for **${job.name}** omitted: the issue body would exceed GitHub's size limit._`;
+                  core.info(`Skipped log for job ${job.id} (size budget)`);
+                } else {
+                  text += block;
+                }
+              }
+              return text.length > BODY_LIMIT ? `${text.slice(0, BODY_LIMIT)}\n\n_…truncated_` : text;
+            }
+
+            async function handleFailure() {
+              await ensureLabel();
+              const issue = await findTrackingIssue();
+              const details = await describeFailure();
+              if (issue) {
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: issue.number,
+                  body: `❌ Failed again (${run.conclusion}).\n\n${details}`,
+                });
+                core.info(`Commented on #${issue.number}`);
+                return;
+              }
+              const { data } = await github.rest.issues.create({
+                owner, repo,
+                title: `CI failing: ${run.name} on ${branch}`,
+                body: `${marker}\n\n${details}`,
+                labels: [LABEL],
+              });
+              core.info(`Opened #${data.number}`);
+            }
+
+            async function handleSuccess() {
+              const issue = await findTrackingIssue();
+              if (!issue) return;
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: issue.number,
+                body: `✅ Resolved by run ${run.html_url} (commit [\`${shortSha}\`](${commitUrl}))`,
+              });
+              await github.rest.issues.update({
+                owner, repo, issue_number: issue.number, state: "closed", state_reason: "completed",
+              });
+              core.info(`Closed #${issue.number}`);
+            }
+
+            switch (run.conclusion) {
+              case "failure":
+              case "timed_out":
+                await handleFailure();
+                break;
+              case "success":
+                await handleSuccess();
+                break;
+              default:
+                core.info(`Conclusion "${run.conclusion}" is ignored; nothing to do`);
+            }

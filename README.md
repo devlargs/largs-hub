@@ -195,6 +195,15 @@ Starts the Vite dev server, the Electron TypeScript watcher, and Electron itself
 >
 > **macOS packaging note:** `electron:build` on a Mac produces both DMGs (Apple Silicon and Intel). Releases build the Windows installer and both DMGs in GitHub Actions (`release.yml`).
 
+### CI failure issues
+
+`.github/workflows/ci-failure-issues.yml` watches other workflows through `workflow_run`. When a watched workflow fails or times out on a watched branch, it opens an issue titled `CI failing: <workflow> on <branch>` with the `ci-failure` label, listing the failed jobs and steps and the last 80 lines of each failed job's log. Each further failure adds a comment to that issue instead of opening a new one, and the next successful run closes it. Issues are matched by a hidden `<!-- ci-failure-tracker: workflow_id=…; branch=… -->` marker in the body, so renaming one is safe. Cancelled and skipped runs are ignored.
+
+- **Watch another workflow:** add its `name:` to the `workflows:` list. Leave out reusable (`workflow_call`) workflows such as Checks: they never report a run of their own.
+- **Watch another branch:** add it to `branches:` (default `[main]`).
+
+`workflow_run` only fires for the copy of the file on `main`, so changes to it take effect once they're on `main`.
+
 ## Tech Stack
 
 - **[Electron](https://www.electronjs.org/) 44** — desktop shell with a layered `WebContentsView` architecture. A weekly workflow (`electron-support.yml`) fails once the Electron major drops out of Electron's supported window
