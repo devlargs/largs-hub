@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.109] (2026-11-29)
 - **Choose the privacy cover's pattern.** **Settings → Privacy → Cover pattern** picks the faint pattern the privacy covers carry: diagonal stripes (the default), crosshatch, horizontal lines, grid, dots, or **No pattern** for a plain cover. A swatch shows the one you picked, and it syncs with your account. Applies on Windows and macOS.
 
 ## [0.1.107] (2026-11-29)
