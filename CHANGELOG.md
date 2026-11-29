@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.111] (2026-11-29)
 - **Custom service icons sync between computers.** An icon you uploaded for a service now travels with your account, so it shows the same on every computer instead of falling back to the built-in icon (or the service's initial) where the image wasn't uploaded. A computer that already has custom icons sends them up after its next sync. Applies on Windows and macOS.
 
 ## [0.1.110] (2026-11-29)
