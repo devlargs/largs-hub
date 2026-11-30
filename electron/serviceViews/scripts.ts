@@ -3,8 +3,6 @@
 // can be snapshot-tested (test/serviceViewScripts.test.ts): a stray edit to an
 // id or selector here silently breaks the overlay or call it drives.
 
-import { privacyPatternCss } from "../shared/privacyPatterns";
-
 // --- Blur when inactive ------------------------------------------------------
 
 export const BLUR_OVERLAY_ID = "__largs_blur_overlay__";
@@ -28,74 +26,9 @@ export const REMOVE_BLUR_SCRIPT = `
 
 // --- Privacy mode ------------------------------------------------------------
 
-// Two panels injected over the page, so a glance at the screen only reveals the
-// uncovered remainder. The vertical cover comes down from the top over a share
-// of the page height; the horizontal one comes in from the left over a share of
-// the page width. Each has its own size and opacity, and a size of 0 turns that
-// cover off. The panels carry a faint pattern of the user's choice (diagonal
-// stripes by default, or none) so a cover reads as a deliberate privacy screen
-// rather than a blank or broken page (electron/shared/privacyPatterns.ts).
-export const PRIVACY_VERTICAL_ID = "__largs_privacy_overlay__";
-export const PRIVACY_HORIZONTAL_ID = "__largs_privacy_overlay_h__";
-
-export interface PrivacySettings {
-  verticalPercent: unknown;
-  verticalOpacity: unknown;
-  horizontalPercent: unknown;
-  horizontalOpacity: unknown;
-  pattern: unknown;
-}
-
-export function clampPercent(value: unknown, fallback: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-  return Math.min(100, Math.max(0, Math.round(value)));
-}
-
-/** Add, resize or remove both privacy panels to match the stored settings. */
-export function buildPrivacyScript(settings: PrivacySettings): string {
-  const verticalPercent = clampPercent(settings.verticalPercent, 50);
-  const verticalOpacity = clampPercent(settings.verticalOpacity, 100) / 100;
-  const horizontalPercent = clampPercent(settings.horizontalPercent, 0);
-  const horizontalOpacity = clampPercent(settings.horizontalOpacity, 100) / 100;
-  const base =
-    "position:fixed;top:0;left:0;background-color:#181825;" +
-    privacyPatternCss(settings.pattern) +
-    "z-index:2147483647;pointer-events:none;";
-  const verticalCss =
-    verticalPercent > 0
-      ? `${base}width:100vw;height:${verticalPercent}vh;opacity:${verticalOpacity};`
-      : "";
-  const horizontalCss =
-    horizontalPercent > 0
-      ? `${base}width:${horizontalPercent}vw;height:100vh;opacity:${horizontalOpacity};`
-      : "";
-  return `
-    (function() {
-      const panels = [
-        ['${PRIVACY_VERTICAL_ID}', '${verticalCss}'],
-        ['${PRIVACY_HORIZONTAL_ID}', '${horizontalCss}'],
-      ];
-      for (const [id, css] of panels) {
-        const existing = document.getElementById(id);
-        if (!css) { if (existing) existing.remove(); continue; }
-        if (existing) { existing.style.cssText = css; continue; }
-        const el = document.createElement('div');
-        el.id = id;
-        el.style.cssText = css;
-        document.documentElement.appendChild(el);
-      }
-    })()
-  `;
-}
-
-export const REMOVE_PRIVACY_SCRIPT = `
-    (function() {
-      for (const id of ['${PRIVACY_VERTICAL_ID}', '${PRIVACY_HORIZONTAL_ID}']) {
-        const el = document.getElementById(id);
-        if (el) el.remove();
-      }
-    })()
-  `;
+// The privacy cover scripts live in their own module (with the watcher that
+// lifts the cover over full-screen media); re-exported so importers don't change.
+export * from "./privacyScripts";
 
 // --- Messenger call window ---------------------------------------------------
 
