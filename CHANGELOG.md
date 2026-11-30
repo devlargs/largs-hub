@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.115] (2026-11-30)
 - **The privacy cover steps aside for full-screen photos and videos.** Clicking a photo or video in WhatsApp opens it full size, and the privacy cover now lifts while it's open so you can see it, then comes back when you close it. A video put into full screen on any service does the same. Applies on Windows and macOS.
 
 ## [0.1.114] (2026-11-30)
