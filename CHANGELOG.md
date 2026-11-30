@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.114] (2026-11-30)
 - **Copy the link of the page you're on.** Right-click anywhere in a service → **Copy Page Link** copies the address of the open page, such as a Messenger chat, a Reddit post or a Gmail email, without needing a link to click on. Applies on Windows and macOS.
 
 ## [0.1.113] (2026-11-29)
