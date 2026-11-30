@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Copy the link of the page you're on.** Right-click anywhere in a service → **Copy Page Link** copies the address of the open page, such as a Messenger chat, a Reddit post or a Gmail email, without needing a link to click on. Applies on Windows and macOS.
 
 ## [0.1.113] (2026-11-29)
 - **Releases no longer get stuck behind a docs-only fix.** The Release workflow used to skip any push that only touched docs or CI files, so when a release failed and the fix was such a commit, the code changes before it never shipped. It now runs on every push to `main` and releases whenever anything outside docs and CI changed since the last release. This is the GitHub repository only; the app is unchanged on Windows and macOS.

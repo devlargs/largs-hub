@@ -5,6 +5,7 @@ import { getDeps } from "./state";
 import { getServiceZoom, openFindBarFor, stepServiceZoom } from "./findZoom";
 import { redditVideoMenuItems, wantsRedditVideoProbe } from "./redditVideoMenu";
 import { passcodeMenuItems } from "./passcodeMenu";
+import { copyablePageLink } from "./pageLink";
 
 // The native right-click menu for a service view. HTML menus can't render
 // above a WebContentsView, so this is built in main (see CLAUDE.md).
@@ -111,6 +112,15 @@ async function showContextMenu(
   // Ctrl+F / zoom stay discoverable without a keyboard shortcut.
   if (menuItems.length > 0 && menuItems[menuItems.length - 1].type !== "separator") {
     menuItems.push({ type: "separator" });
+  }
+  // The address of the page itself (the open chat, post or email thread), so
+  // it can be shared without a link to right-click on.
+  const pageLink = copyablePageLink(view.webContents.getURL());
+  if (pageLink) {
+    menuItems.push({
+      label: "Copy Page Link",
+      click: () => clipboard.writeText(pageLink),
+    });
   }
   menuItems.push(
     {
