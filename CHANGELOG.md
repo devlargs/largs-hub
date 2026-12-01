@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **YouTube is one of the presets.** It sits in the add-a-service grid with its own icon, so adding it no longer means going through **Custom** and typing the address yourself. Its notification count shows on the sidebar badge, and it signs in with the Google account your other services use. Applies on Windows and macOS.
 
 ## [0.1.115] (2026-11-30)
 - **The privacy cover steps aside for full-screen photos and videos.** Clicking a photo or video in WhatsApp opens it full size, and the privacy cover now lifts while it's open so you can see it, then comes back when you close it. A video put into full screen on any service does the same. Applies on Windows and macOS.

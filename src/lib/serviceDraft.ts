@@ -30,6 +30,7 @@ export const POPULAR_SERVICES: ServicePreset[] = sortByName([
     icon: "googlemessages.svg",
   },
   { name: "Letterboxd", url: "https://letterboxd.com", icon: "letterboxd.png" },
+  { name: "YouTube", url: "https://www.youtube.com", icon: "youtube.svg" },
 ]);
 
 export function filterPresets(search: string): ServicePreset[] {

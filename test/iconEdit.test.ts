@@ -25,6 +25,7 @@ describe("builtInIconForName", () => {
     expect(builtInIconForName("Google Chat")).toBe("googlechat.svg");
     expect(builtInIconForName("Google Messages")).toBe("googlemessages.svg");
     expect(builtInIconForName("Letterboxd")).toBe("letterboxd.png");
+    expect(builtInIconForName("YouTube")).toBe("youtube.svg");
     expect(builtInIconForName("  gmail ")).toBe("gmail.png");
   });
 
