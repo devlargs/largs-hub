@@ -1,9 +1,17 @@
 name: CI
 
+# The website has its own workflow (website.yml), so a change that only
+# touches website/ doesn't build or check the desktop app.
 on:
   pull_request:
+    paths-ignore:
+      - "website/**"
+      - ".github/workflows/website.yml"
   push:
     branches: [main]
+    paths-ignore:
+      - "website/**"
+      - ".github/workflows/website.yml"
 
 # Only the newest commit on a branch or PR is worth checking. A newer push
 # cancels the run still in flight and the checks start again on that commit.

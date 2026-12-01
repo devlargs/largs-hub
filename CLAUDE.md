@@ -33,11 +33,22 @@ npm run format           # Prettier write (npm run format:check to verify)
 
 CI runs `typecheck`, `lint`, and `test` on every push and PR, so all three must pass before you hand work back.
 
+### Website (`website/`)
+
+The project website is a separate Vite + TypeScript site in `website/`, with its own `package.json` and lockfile. It is not part of the app's three TypeScript projects, and the root ESLint config ignores it.
+
+```bash
+cd website && npm install
+npm run build            # tsc + vite build → website/dist (also the website's typecheck)
+```
+
+It has its own workflow, `.github/workflows/website.yml`, which builds it and deploys it to GitHub Pages when `website/` changes on `main`. Keep the two release paths apart: `release.yml` ignores `website/` when deciding whether to ship an app release, and `ci.yml` skips website-only changes, so a website change must never bump the version, build installers or publish a GitHub Release. Don't add website steps to the app's workflows or app steps to `website.yml`. A website-only change is verified with `npm run build` inside `website/` (don't start its dev server either), and it still gets a `CHANGELOG.md` bullet. The site uses the app's Catppuccin Mocha palette as tokens in `website/src/tokens.css`; the download buttons link to `releases/latest/download/...`, so they never need updating for a release, but keep the asset names in step with `pickUpdateAsset` and the README if the installer names change.
+
 **Do not run or smoke test the app after making changes** — the user tests manually. Don't launch Electron, don't start the Vite dev server, and don't spin up any dev servers/ports for verification. Verify changes with the typecheck command above only.
 
 **Update `CHANGELOG.md` with every change you make.** Add a short, user-facing bullet under the `## [Unreleased]` section (create it at the top if missing), matching the existing style. When a version is released, the `[Unreleased]` bullets move under a `## [x.y.z] (date)` heading.
 
-**Update `README.md` with every significant change, in the same commit.** A significant change is anything that makes the README wrong or incomplete: a feature added, removed or reworked, a platform-specific behaviour (install, update, shortcuts, window chrome, badges), a setting, a download or install step, a script, a dependency named in the Tech Stack, or a file shown in the Architecture tree. Check every claim the change touches on both Windows and macOS, and say "Windows only" or "macOS only" where it applies. Bug fixes that don't change what the README describes don't need it.
+**Update `README.md` with every significant change, in the same commit.** The README is what users read to learn what the app does, so whenever a change is something users need to be told about, the README has to say it before you hand the work back. A significant change is anything that makes the README wrong or incomplete: a feature added, removed or reworked, a platform-specific behaviour (install, update, shortcuts, window chrome, badges), a setting, a download or install step, a script, a dependency named in the Tech Stack, or a file shown in the Architecture tree. Check every claim the change touches on both Windows and macOS, and say "Windows only" or "macOS only" where it applies. Bug fixes that don't change what the README describes don't need it. When the change is something users would notice (a new feature, a removed one, a new setting or shortcut), also check whether the website (`website/index.html`) describes it and update it in the same commit.
 
 Three TypeScript projects: `tsconfig.json` covers `src/` (renderer), `tsconfig.electron.json` covers `electron/` (main + preload, CommonJS, emits to `dist-electron/`), and `tsconfig.test.json` covers `test/`. `npm run typecheck` runs all three.
 

@@ -13,6 +13,8 @@ A free, privacy-friendly alternative to [Rambox](https://rambox.app/). Keep Gmai
 [![Platform](https://img.shields.io/badge/download-macOS-000000?logo=apple&logoColor=white)](#download-macos)
 [![Built with Electron](https://img.shields.io/badge/built%20with-Electron-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 
+**🌐 Website: [devlargs.github.io/largs-hub](https://devlargs.github.io/largs-hub/)**
+
 ### 👉 Download: [Windows](https://github.com/devlargs/largs-hub/releases/latest/download/Largs%20Hub%20Setup.exe) · [macOS (Apple Silicon)](https://github.com/devlargs/largs-hub/releases/latest/download/Largs-Hub-arm64.dmg) · [macOS (Intel)](https://github.com/devlargs/largs-hub/releases/latest/download/Largs-Hub-x64.dmg)
 
 _Windows: run the installer. macOS: open the `.dmg` and drag Largs Hub into Applications. See [Installation](#installation) if your system warns you on first launch._
@@ -204,11 +206,24 @@ Starts the Vite dev server, the Electron TypeScript watcher, and Electron itself
 
 `workflow_run` only fires for the copy of the file on `main`, so changes to it take effect once they're on `main`.
 
+### Website
+
+The project website lives in `website/`: a small [Vite](https://vite.dev/) + TypeScript site with its own `package.json`, separate from the app.
+
+```bash
+cd website
+npm install
+npm run dev     # local dev server
+npm run build   # typecheck + build into website/dist
+```
+
+`.github/workflows/website.yml` builds it on every push to `main` that touches `website/` and deploys it to GitHub Pages (the repository's Pages source must be set to **GitHub Actions**). It's independent of the app's workflows both ways: a change that only touches `website/` doesn't run CI or publish an app release, and an app release doesn't redeploy the website. The download buttons always point at the latest GitHub release, so the site doesn't need a rebuild when the app ships.
+
 ## Tech Stack
 
-- **[Electron](https://www.electronjs.org/) 44** — desktop shell with a layered `WebContentsView` architecture. A weekly workflow (`electron-support.yml`) fails once the Electron major drops out of Electron's supported window
+- **[Electron](https://www.electronjs.org/) 45** — desktop shell with a layered `WebContentsView` architecture. A weekly workflow (`electron-support.yml`) fails once the Electron major drops out of Electron's supported window
 - **[React 19](https://react.dev/)** + **[TypeScript](https://www.typescriptlang.org/)** — renderer UI, fully typed across main/preload/renderer
-- **[Vite](https://vite.dev/)** — dev server and bundler
+- **[Vite](https://vite.dev/)** — dev server and bundler, for the app and the website
 - **[Tailwind CSS 4](https://tailwindcss.com/)** — styling with Catppuccin-style theme variables
 - **[Zustand](https://github.com/pmndrs/zustand)** — lightweight renderer state (notification counts, update download, account and sync status)
 - **[electron-store](https://github.com/sindresorhus/electron-store)** — local persistence for services and preferences
@@ -261,7 +276,8 @@ largs-hub/
 │   └── index.css
 ├── scripts/                  # Build helpers (macOS ad-hoc signing, changelog stamping, Electron support check)
 ├── test/                     # Vitest unit tests
-└── assets/                   # App & service icons
+├── assets/                   # App & service icons
+└── website/                  # Project website (Vite), deployed to GitHub Pages by website.yml
 ```
 
 ## Contributing
