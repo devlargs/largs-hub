@@ -61,7 +61,7 @@ jobs:
       # A docs, CI or website change shouldn't mint a version, publish an
       # installer and prompt every user to update. The website (website/) is
       # built and deployed by website.yml on its own, and the lint and format
-      # configs never reach the app. So a push releases only when something
+      # configs and the design log (.hallmark/) never reach the app. So a push releases only when something
       # outside these paths changed since the last release's tag, counting
       # every commit since then, not only the ones in this push. A release
       # that failed is therefore retried by the next push, whatever it touches.
@@ -77,7 +77,7 @@ jobs:
             RELEASE=true
           else
             CHANGED=$(git diff --name-only "$LAST_TAG" HEAD \
-              | grep -Ev '(\.md$|^\.github/|^\.vscode/|^LICENSE$|^website/|^eslint\.config\.mjs$|^\.prettier)' || true)
+              | grep -Ev '(\.md$|^\.github/|^\.vscode/|^LICENSE$|^website/|^eslint\.config\.mjs$|^\.prettier|^\.hallmark/)' || true)
             if [ -n "$CHANGED" ]; then
               echo "Unreleased changes since $LAST_TAG:"
               echo "$CHANGED"
