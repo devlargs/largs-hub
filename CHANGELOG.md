@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.116] (2026-12-01)
 - **YouTube is one of the presets.** It sits in the add-a-service grid with its own icon, so adding it no longer means going through **Custom** and typing the address yourself. Its notification count shows on the sidebar badge, and it signs in with the Google account your other services use. Applies on Windows and macOS.
 
 ## [0.1.115] (2026-11-30)
