@@ -55,7 +55,7 @@ The app SHALL pick the release file for the computer it runs on: on Windows the 
 
 ### Requirement: Update status display
 
-The app SHALL describe the update state in the "Software update" row and on the lock screen as: "v<installed>" before any check; "Checking..."; "v<installed> — Up to date" (green); "v<installed> → v<new> available" (accent colour) with an "Update Now" button ("Update now" on the lock screen); "v<new> available — download it from GitHub" with a "Download" button; "Downloading v<new>... <n>%" with a progress bar in Settings; and "Unable to check for updates" (red) after a failure.
+The app SHALL describe the update state in the "Software update" row and on the lock screen as: "v<installed>" before any check; "Checking..."; "v<installed> — Up to date" (green); "v<installed> → v<new> available" (accent colour) with an "Update Now" button ("Update now" on the lock screen); "v<new> available — download it from GitHub" with a "Download" button; "Downloading v<new>... <n>%" with a progress bar in Settings; and a red failure message after a failed check or a failed download or install.
 
 #### Scenario: Update available
 
@@ -79,7 +79,7 @@ The app SHALL download the update over HTTPS only, following at most 5 redirects
 #### Scenario: Checksum mismatch
 
 - **WHEN** the downloaded file's SHA-256 differs from the published checksum
-- **THEN** the update is not installed and the row reads "Unable to check for updates"
+- **THEN** the update is not installed and the row reads "Update failed to download or install"
 
 #### Scenario: Stalled download
 
@@ -166,3 +166,26 @@ The app SHALL render bold text, inline code and links in release notes as format
 
 - **WHEN** the user clicks a link in a release note
 - **THEN** it opens in the default browser and the app stays on the Changelog page
+
+### Requirement: Failed checks are never reported as up to date
+
+The app SHALL report "v<installed> — Up to date" only when GitHub answered the check and no newer release exists for this computer. When the check cannot complete (no network, an error or rate-limit response from GitHub, or a reply that can't be read), the app MUST show "Unable to check for updates" instead.
+
+#### Scenario: Offline check
+
+- **WHEN** the user clicks "Check for Updates" with no network connection
+- **THEN** the row reads "Unable to check for updates" in red, not "Up to date"
+
+#### Scenario: GitHub rate limit
+
+- **WHEN** GitHub answers the check with an error status (for example 403 because the API rate limit is exhausted)
+- **THEN** the row reads "Unable to check for updates"
+
+### Requirement: Failed downloads are reported as download failures
+
+The app SHALL show "Update failed to download or install" (red) when downloading, verifying or launching an update fails, and MUST NOT describe that failure as a failed check.
+
+#### Scenario: Download fails
+
+- **WHEN** the user clicks "Update Now" and the download or install fails
+- **THEN** the row reads "Update failed to download or install" in red, not "Unable to check for updates"

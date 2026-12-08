@@ -43,6 +43,18 @@ export interface AppSettings {
 // row from this, so a page that was reloaded or recreated mid-download (the
 // window reopened from the macOS Dock, say) shows the download rather than
 // offering "Update now" again.
+// The answer to an update check. checkFailed means GitHub couldn't be asked or
+// didn't answer (offline, an error or rate-limit response, an unreadable
+// reply), which must not be shown as "Up to date" (issue #173).
+export interface UpdateCheckResult {
+  updateAvailable: boolean;
+  version?: string;
+  /** False when GitHub gave no checksum: offer the release page instead. */
+  canInstall?: boolean;
+  releaseUrl?: string;
+  checkFailed?: boolean;
+}
+
 export interface UpdateDownloadState {
   downloading: boolean;
   version: string | null;

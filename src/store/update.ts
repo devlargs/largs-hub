@@ -36,7 +36,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
             status: result.canInstall ? "available" : "manual",
           });
         } else {
-          set({ status: "latest" });
+          set({ status: result.checkFailed ? "error" : "latest" });
         }
       })
       .catch(() => set({ status: "error" }));
@@ -45,7 +45,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     if (get().status === "downloading") return;
     set({ status: "downloading", percent: 0 });
     // The download URL is resolved and verified in the main process
-    window.electronAPI.downloadAndInstallUpdate().catch(() => set({ status: "error" }));
+    window.electronAPI.downloadAndInstallUpdate().catch(() => set({ status: "install-error" }));
   },
 }));
 

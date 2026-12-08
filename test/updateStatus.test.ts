@@ -13,6 +13,7 @@ describe("updateDescription", () => {
     expect(describeStatus("manual")).toBe("v0.1.67 available — download it from GitHub");
     expect(describeStatus("downloading")).toBe("Downloading v0.1.67... 42%");
     expect(describeStatus("error")).toBe("Unable to check for updates");
+    expect(describeStatus("install-error")).toBe("Update failed to download or install");
   });
 });
 
@@ -20,6 +21,7 @@ describe("updateStatusColor", () => {
   it("colours only the outcomes worth noticing", () => {
     expect(updateStatusColor("latest")).toBe("#a6e3a1");
     expect(updateStatusColor("error")).toBe("#f38ba8");
+    expect(updateStatusColor("install-error")).toBe("#f38ba8");
     expect(updateStatusColor("available")).toBe("var(--accent)");
     expect(updateStatusColor("manual")).toBe("var(--accent)");
     expect(updateStatusColor("idle")).toBeUndefined();

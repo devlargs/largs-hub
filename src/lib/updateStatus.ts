@@ -3,8 +3,16 @@
 
 // "manual": a newer version exists but GitHub gave no checksum for it, so it
 // can't be verified and is only offered as a download from the release page.
+// "error": the check failed; "install-error": the download or install did.
 export type UpdateStatus =
-  "idle" | "checking" | "available" | "manual" | "downloading" | "latest" | "error";
+  | "idle"
+  | "checking"
+  | "available"
+  | "manual"
+  | "downloading"
+  | "latest"
+  | "error"
+  | "install-error";
 
 export interface UpdateProgress {
   status: UpdateStatus;
@@ -34,6 +42,8 @@ export function updateDescription({
       return `Downloading v${newVersion}... ${percent}%`;
     case "error":
       return "Unable to check for updates";
+    case "install-error":
+      return "Update failed to download or install";
   }
 }
 
@@ -43,6 +53,7 @@ export function updateStatusColor(status: UpdateStatus): string | undefined {
     case "latest":
       return "#a6e3a1";
     case "error":
+    case "install-error":
       return "#f38ba8";
     case "available":
     case "manual":

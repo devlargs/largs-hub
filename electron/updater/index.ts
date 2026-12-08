@@ -4,7 +4,7 @@ import { PendingUpdate, releasePageUrl, resolveUpdate } from "./release";
 import { downloadVerified } from "./download";
 import { createUpdateDir, installUpdate, installerPathIn, removeStaleUpdates } from "./install";
 import { singleFlight } from "./singleFlight";
-import type { UpdateDownloadState } from "../shared/types";
+import type { UpdateCheckResult, UpdateDownloadState } from "../shared/types";
 
 // In-app updater: checks the latest GitHub release for devlargs/largs-hub and
 // downloads + launches the NSIS installer on Windows. On macOS it downloads the
@@ -59,7 +59,7 @@ export function registerUpdater(deps: UpdaterDeps) {
   }, STALE_INSTALLER_DELAY_MS);
   cleanupTimer.unref?.();
 
-  ipcMain.handle("check-for-updates", async () => {
+  ipcMain.handle("check-for-updates", async (): Promise<UpdateCheckResult> => {
     // Mid-download, report the update being downloaded rather than swapping
     // pendingUpdate out from under it.
     if (installFlight.isRunning() && pendingUpdate) {
@@ -73,7 +73,8 @@ export function registerUpdater(deps: UpdaterDeps) {
     pendingUpdate = null;
     try {
       const response = await fetch(LATEST_RELEASE_URL);
-      if (!response.ok) return { updateAvailable: false };
+      // An error or rate-limit reply is no answer, not "no update" (issue #173)
+      if (!response.ok) return { updateAvailable: false, checkFailed: true };
       const update = resolveUpdate(
         await response.json(),
         app.getVersion(),
@@ -92,7 +93,7 @@ export function registerUpdater(deps: UpdaterDeps) {
         releaseUrl: releasePageUrl(update.version),
       };
     } catch {
-      return { updateAvailable: false };
+      return { updateAvailable: false, checkFailed: true };
     }
   });
 

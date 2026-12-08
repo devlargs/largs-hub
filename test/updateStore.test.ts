@@ -46,11 +46,32 @@ describe("update store", () => {
     expect(useUpdateStore.getState().newVersion).toBe("0.1.80");
   });
 
-  it("shows an error when the download fails, so it can be retried", async () => {
+  it("shows a download error, not a check error, when the download fails", async () => {
     api.downloadAndInstallUpdate.mockRejectedValue(new Error("network"));
     useUpdateStore.setState({ status: "available" });
 
     useUpdateStore.getState().install();
+    await vi.waitFor(() => expect(useUpdateStore.getState().status).toBe("install-error"));
+  });
+
+  it("reports a check that couldn't reach GitHub as an error, not up to date", async () => {
+    api.checkForUpdates.mockResolvedValue({ updateAvailable: false, checkFailed: true });
+
+    useUpdateStore.getState().check();
+    await vi.waitFor(() => expect(useUpdateStore.getState().status).toBe("error"));
+  });
+
+  it("is up to date only when the check got an answer", async () => {
+    api.checkForUpdates.mockResolvedValue({ updateAvailable: false });
+
+    useUpdateStore.getState().check();
+    await vi.waitFor(() => expect(useUpdateStore.getState().status).toBe("latest"));
+  });
+
+  it("treats a failed IPC call as a failed check", async () => {
+    api.checkForUpdates.mockRejectedValue(new Error("ipc"));
+
+    useUpdateStore.getState().check();
     await vi.waitFor(() => expect(useUpdateStore.getState().status).toBe("error"));
   });
 

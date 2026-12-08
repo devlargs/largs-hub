@@ -23,6 +23,7 @@ import type {
   Service,
   StartResult,
   TaskSpec,
+  UpdateCheckResult,
   UpdateDownloadState,
 } from "./shared/types";
 import type { PhoneStatus } from "./shared/phoneStatus";
@@ -282,13 +283,7 @@ const api = {
     ipcRenderer.invoke("delete-custom-icon", fileName),
 
   // Updates
-  checkForUpdates: (): Promise<{
-    updateAvailable: boolean;
-    version?: string;
-    /** False when GitHub gave no checksum: offer the release page instead. */
-    canInstall?: boolean;
-    releaseUrl?: string;
-  }> => ipcRenderer.invoke("check-for-updates"),
+  checkForUpdates: (): Promise<UpdateCheckResult> => ipcRenderer.invoke("check-for-updates"),
   getAppVersion: (): Promise<string> => ipcRenderer.invoke("get-app-version"),
   getUpdateDownloadState: (): Promise<UpdateDownloadState> =>
     ipcRenderer.invoke("get-update-download-state"),

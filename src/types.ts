@@ -32,6 +32,7 @@ import type {
   Service,
   StartResult,
   TaskSpec,
+  UpdateCheckResult,
   UpdateDownloadState,
 } from "@shared/types";
 import type { PhoneStatus } from "@shared/phoneStatus";
@@ -148,13 +149,7 @@ export interface ElectronAPI {
   };
   saveCustomIcon: (fileName: string, dataUrl: string) => Promise<string>;
   deleteCustomIcon: (fileName: string) => Promise<void>;
-  checkForUpdates: () => Promise<{
-    updateAvailable: boolean;
-    version?: string;
-    /** False when GitHub gave no checksum: offer the release page instead. */
-    canInstall?: boolean;
-    releaseUrl?: string;
-  }>;
+  checkForUpdates: () => Promise<UpdateCheckResult>;
   getAppVersion: () => Promise<string>;
   getUpdateDownloadState: () => Promise<UpdateDownloadState>;
   downloadAndInstallUpdate: () => Promise<void>;
