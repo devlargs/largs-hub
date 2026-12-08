@@ -54,7 +54,8 @@ function badgeIcon(total: number): Electron.NativeImage {
   return icon;
 }
 
-function showWindow() {
+// Restore, show and focus the main window. Shared with the Dock click (main.ts).
+export function showMainWindow() {
   const win = deps?.getMainWindow();
   if (!win || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
@@ -71,7 +72,7 @@ function buildMenu(): Electron.Menu {
   const serviceItems: Electron.MenuItemConstructorOptions[] = entries.map((entry) => ({
     label: trayServiceLabel(entry),
     click: () => {
-      showWindow();
+      showMainWindow();
       deps?.showService(entry.id);
     },
   }));
@@ -81,7 +82,7 @@ function buildMenu(): Electron.Menu {
       label: visible ? "Hide window" : "Show window",
       click: () => {
         if (visible) win?.hide();
-        else showWindow();
+        else showMainWindow();
       },
     },
     ...(serviceItems.length > 0
@@ -112,7 +113,7 @@ export function syncTray() {
   }
   try {
     tray = new Tray(baseIcon());
-    tray.on("click", showWindow);
+    tray.on("click", showMainWindow);
     refreshTray();
   } catch (err) {
     // A tray can fail to create on a system with no notification area; the

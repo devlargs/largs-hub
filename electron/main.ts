@@ -8,7 +8,8 @@ import { registerMessengerAutomation } from "./messengerAutomation";
 import { registerUpdater } from "./updater";
 import { registerServicesIpc } from "./ipc/services";
 import { sweepOrphanedPartitions } from "./partitions";
-import { isQuitting, isTrayAvailable, destroyTray } from "./tray";
+import { isQuitting, isTrayAvailable, destroyTray, showMainWindow } from "./tray";
+import { dockActivation } from "./window/dockActivation";
 import { installAppMenu } from "./devMode";
 import { setDevToolsLocked } from "./devTools";
 import { registerSettingsIpc } from "./ipc/settings";
@@ -177,8 +178,10 @@ app.on("before-quit", () => {
   destroyTray();
 });
 
+// macOS Dock click: open a window if there is none, or bring back one hidden to
+// the menu bar by Close/Minimize to tray (issue #175).
 app.on("activate", () => {
-  if (BrowserWindow.getAllWindows().length === 0) {
-    createWindow();
-  }
+  const action = dockActivation(getMainWindow());
+  if (action === "create" && BrowserWindow.getAllWindows().length === 0) createWindow();
+  else if (action === "show") showMainWindow();
 });

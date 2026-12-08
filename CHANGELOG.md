@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Clicking the Dock icon brings back a window hidden to the menu bar.** With **Close to tray** or **Minimize to tray** on, closing or minimizing the window hid it to the menu bar, and clicking Largs Hub in the Dock afterwards did nothing; only the menu bar icon brought it back. A Dock click now shows and focuses the window, as other Mac apps do. macOS only: on Windows the notification area icon already restores it.
 - **A refused password reset no longer says a link is on its way.** When Firebase turns down a **Forgot password** request for a reason other than the email having no account, such as too many attempts, Settings → Account now shows the error (for example "Too many attempts. Try again in a few minutes.") instead of telling you a reset link is coming. An email with no account still gets the same neutral message, so the form never reveals who has an account. Applies on Windows and macOS.
 
 ## [0.1.119] (2026-12-08)
