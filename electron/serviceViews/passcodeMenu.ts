@@ -1,5 +1,6 @@
 import type { WebContents } from "electron";
 import { passcodeVault, passcodesForService, typeInto } from "../passcodes";
+import { fillSavedPasscode } from "./passcodeFill";
 import { store } from "../store";
 import { servicesOnSameSite } from "./passcodeSites";
 import { viewState } from "./state";
@@ -17,10 +18,11 @@ export function passcodeMenuItems(
   const passcodes = passcodesForService(passcodeVault.list(), serviceId, related);
   if (passcodes.length === 0) return [];
 
-  const fill = (text: string | null) => {
+  const fill = (text: string) => {
     if (text && !contents.isDestroyed()) void typeInto(contents, text);
   };
-  const fillPasscode = (id: string) => fill(passcodeVault.reveal(id));
+  // Says why when the passcode can't be decrypted here, instead of doing nothing
+  const fillPasscode = (id: string) => fillSavedPasscode(contents, id);
 
   const submenu: Electron.MenuItemConstructorOptions[] = passcodes.map((p) => {
     const label = p.username ? `${p.label} (${p.username})` : p.label;

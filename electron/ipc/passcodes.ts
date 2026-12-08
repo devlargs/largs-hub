@@ -1,7 +1,12 @@
 import { ipcMain } from "electron";
 import { store } from "../store";
 import { isFromApp } from "../appOrigin";
-import { copyPasscode, passcodeAccountState, passcodeVault } from "../passcodes";
+import {
+  UNREADABLE_PASSCODE,
+  copyPasscode,
+  passcodeAccountState,
+  passcodeVault,
+} from "../passcodes";
 import type { PasscodesResult } from "../shared/types";
 import { isWorkspaceLocked } from "./security";
 
@@ -51,8 +56,6 @@ export function registerPasscodesIpc() {
   ipcMain.handle("passcodes-copy", async (event, id: unknown): Promise<PasscodesResult> => {
     if (!isFromApp(event)) return result(false, "Not allowed.");
     if (isWorkspaceLocked()) return result(false, LOCKED);
-    return (await copyPasscode(id))
-      ? result()
-      : result(false, "This passcode can't be read on this computer. Edit it and enter it again.");
+    return (await copyPasscode(id)) ? result() : result(false, UNREADABLE_PASSCODE);
   });
 }

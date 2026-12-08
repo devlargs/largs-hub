@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { Menu, type WebContentsView } from "electron";
 import { store } from "../store";
 import { passcodeVault, typeInto } from "../passcodes";
+import { fillSavedPasscode } from "./passcodeFill";
 import { servicesOnSameSite } from "./passcodeSites";
 import { getDeps, viewState } from "./state";
 import {
@@ -45,14 +46,14 @@ export function attachPasscodeOffer(view: WebContentsView, serviceId: string) {
     const mainWindow = getDeps()?.getMainWindow();
     if (passcodes.length === 0 || !mainWindow) return;
 
-    const fill = (text: string | null) => {
+    const fillUsername = (text: string) => {
       if (text && !contents.isDestroyed()) void typeInto(contents, text);
     };
     const template: Electron.MenuItemConstructorOptions[] = passcodes.map((p) => {
       const name = p.username ? `${p.label} (${p.username})` : p.label;
       return focus.kind === "password"
-        ? { label: `Fill passcode: ${name}`, click: () => fill(passcodeVault.reveal(p.id)) }
-        : { label: `Fill username: ${name}`, click: () => fill(p.username) };
+        ? { label: `Fill passcode: ${name}`, click: () => fillSavedPasscode(contents, p.id) }
+        : { label: `Fill username: ${name}`, click: () => fillUsername(p.username) };
     });
 
     const { x, y } = offerMenuPosition(focus, view.getBounds(), contents.getZoomFactor());

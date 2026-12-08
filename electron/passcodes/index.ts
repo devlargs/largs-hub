@@ -22,6 +22,7 @@ import { localCrypto } from "./localCrypto";
 // vault.ts and cloudPasscodes.ts; this file holds the Electron side.
 
 export { passcodesForService } from "./vault";
+export { UNREADABLE_PASSCODE, fillPasscode } from "./fill";
 export type { PasscodeVault } from "./vault";
 
 const localVault = createPasscodeVault({

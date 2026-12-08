@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Filling a passcode that can't be read now says so.** Picking a saved passcode this computer can't decrypt (one carried over from another computer or user account) from **Fill passcode** in a service's right-click menu, or from the menu under a login field, typed nothing and showed nothing. It now shows the same message Copy gives: "This passcode can't be read on this computer. Edit it and enter it again." Applies on Windows and macOS.
 - **"Blur when inactive" now survives a page reload.** With the app window in the background, a blurred service whose page reloaded or moved to a new page (a page that refreshes itself, a sign-in redirect, the automatic retry of a page that failed to load) showed unblurred until you focused the window and left it again. The blur is now put back after every page load for as long as the window stays unfocused. Applies on Windows and macOS.
 
 ## [0.1.123] (2026-12-08)
