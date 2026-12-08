@@ -1,6 +1,7 @@
-import { BrowserWindow, WebContentsView, shell } from "electron";
+import { BrowserWindow, WebContentsView, dialog, shell } from "electron";
 import path from "path";
 import { type DownloadSource, formatDownloadLog } from "./downloadDiagnostics";
+import { isExistingDirectory, resolveDownloadFolder } from "./downloadFolder";
 // Straight from the module, not the serviceViews barrel: the barrel pulls in
 // create.ts, which imports this file.
 import { noteViewDownload } from "./serviceViews/loadRecovery";
@@ -59,6 +60,27 @@ export function hasActiveDownload(partition: string): boolean {
   return (activeDownloads.get(partition) ?? 0) > 0;
 }
 
+const MISSING_TITLE = "Download folder not found";
+
+// The chosen download folder is gone (deleted, or its drive/volume is
+// disconnected): ask for a new one with the same picker as Settings → Downloads
+// → Browse (issue #198). Synchronous on purpose: Electron only honours a save
+// path set before "will-download" returns, and restarting the download after
+// an async picker would lose POST bodies and revoked blob: URLs.
+function pickReplacementFolder(missingFolder: string): string | null {
+  const options: Electron.OpenDialogSyncOptions = {
+    properties: ["openDirectory", "createDirectory"],
+    title: `${MISSING_TITLE} — choose a new one`,
+    message: `"${missingFolder}" wasn't found. Choose a new download folder.`,
+  };
+  const mainWindow = deps?.getMainWindow();
+  const picked =
+    mainWindow && !mainWindow.isDestroyed()
+      ? dialog.showOpenDialogSync(mainWindow, options)
+      : dialog.showOpenDialogSync(options);
+  return picked?.[0] ?? null;
+}
+
 // Apply download folder setting — attach once per persistent session, since
 // the session (and this listener) outlives any single view recreation.
 export function hookDownloadSession(view: WebContentsView, partition: string) {
@@ -91,7 +113,20 @@ export function hookDownloadSession(view: WebContentsView, partition: string) {
       if (remaining > 0) activeDownloads.set(partition, remaining);
       else activeDownloads.delete(partition);
     });
-    const downloadFolder = store.get("downloadFolder");
+    const { folder: downloadFolder, missing } = resolveDownloadFolder({
+      stored: store.get("downloadFolder"),
+      isDirectory: isExistingDirectory,
+      pickFolder: pickReplacementFolder,
+      saveFolder: (folder) => store.set("downloadFolder", folder),
+    });
+    if (!downloadFolder && missing) {
+      // Picker cancelled: Chromium's save dialog asks instead, and says why
+      // (title on Windows, message on macOS).
+      item.setSaveDialogOptions({
+        title: MISSING_TITLE,
+        message: "The download folder wasn't found. Choose where to save this file.",
+      });
+    }
     if (downloadFolder) {
       // Never write over a file that's already there — Chromium only handles
       // collisions when it shows its own dialog, which it doesn't do once a
