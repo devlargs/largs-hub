@@ -60,7 +60,7 @@ export default function MasterPasswordDialog({
   }[mode];
   const description =
     mode === "disable"
-      ? "Enter your master password to stop asking for it. It's kept, so switching this back on won't ask for a new one."
+      ? "Enter your master password to stop asking for it. The password is removed, so switching this back on asks for a new one."
       : "It is asked for on every launch, and after the window has been left minimized for a while.";
   const needsCurrent = mode !== "set";
 

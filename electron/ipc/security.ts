@@ -118,6 +118,7 @@ export function setRemoteLock(info: RemoteLockInfo | null): void {
  * or drop a pending countdown, and a lock switched off unlocks.
  */
 export function refreshLockOptions(): void {
+  dropKeptPassword();
   const options = lockOptions();
   // The lock was switched off (or lost its password) on another computer:
   // nothing here can lock any more, so a lock screen up now comes down, as it
@@ -129,6 +130,15 @@ export function refreshLockOptions(): void {
   // Same as set-lock-delay and set-auto-lock-disabled: a new delay re-arms the
   // countdown, and switching auto-lock off drops it.
   setLockState(options.autoLock ? lockState : reduceLock(lockState, "back", Date.now(), options));
+}
+
+// A master password never outlives the lock being off (issue #190). Older
+// versions kept it when the toggle went off, and one can still arrive that way
+// from the account, so it is dropped here; the store change syncs the removal.
+function dropKeptPassword() {
+  if (store.get("securityControlsEnabled") !== true && credential() !== null) {
+    store.set("masterPasswordCredential", null);
+  }
 }
 
 export function isRemoteLocked(): boolean {
@@ -170,6 +180,7 @@ export function registerSecurityIpc(d: SecurityIpcDeps) {
 
   // A fresh launch always starts at the password screen, however the app was
   // last left (issue #102).
+  dropKeptPassword();
   if (lockOptions().enabled) {
     const wasLocked = effectiveLocked();
     lockState = { armedAt: null, locked: true };
@@ -184,8 +195,9 @@ export function registerSecurityIpc(d: SecurityIpcDeps) {
   // (issue #111).
 
   // Switching the toggle off needs the current password, or anyone at an
-  // unlocked window could turn the lock off. It leaves the credential in
-  // place, so switching it back on asks for nothing.
+  // unlocked window could turn the lock off. It removes the password too
+  // (issue #190), so switching it on again goes through set-master-password,
+  // the only way to turn the lock on.
   ipcMain.handle(
     "set-security-enabled",
     async (event, enabled: unknown, currentPassword: unknown): Promise<SecurityUpdate> => {
@@ -196,14 +208,16 @@ export function registerSecurityIpc(d: SecurityIpcDeps) {
       });
       if (!isFromApp(event) || typeof enabled !== "boolean") return refuse();
       if (effectiveLocked()) return refuse("Unlock the workspace first.");
+      if (enabled) return refuse("Set a master password first.");
       const turningOff =
         !enabled && store.get("securityControlsEnabled") === true && credential() !== null;
       if (turningOff) {
         const checked = await checkPassword(currentPassword, "That isn't your current password.");
         if (!checked.ok) return { ...checked, state: securityState() };
       }
-      store.set("securityControlsEnabled", enabled);
-      setLockState(enabled ? { armedAt: null, locked: false } : INITIAL_LOCK_STATE);
+      store.set("securityControlsEnabled", false);
+      store.set("masterPasswordCredential", null);
+      setLockState(INITIAL_LOCK_STATE);
       return { ok: true, state: securityState() };
     },
   );
@@ -226,8 +240,9 @@ export function registerSecurityIpc(d: SecurityIpcDeps) {
     return securityState();
   });
 
-  // Used both to set the first password (currentPassword ignored, since there
-  // is nothing to check against) and to change an existing one.
+  // Used both to set a password while the lock is off (currentPassword
+  // ignored: with the lock off there is no password to protect), which also
+  // turns the lock on, and to change the password while it's on.
   ipcMain.handle(
     "set-master-password",
     async (
@@ -240,7 +255,7 @@ export function registerSecurityIpc(d: SecurityIpcDeps) {
       // cost a throttled attempt.
       const invalid = validateNewPassword(payload?.password, payload?.confirm);
       if (invalid) return { ok: false, error: invalid };
-      if (credential()) {
+      if (lockOptions().enabled) {
         const checked = await checkPassword(
           payload?.currentPassword,
           "That isn't your current password.",

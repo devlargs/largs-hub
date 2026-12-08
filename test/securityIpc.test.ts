@@ -125,10 +125,67 @@ describe("turning security controls off", () => {
     expect(right.state.enabled).toBe(false);
   });
 
-  it("switching back on asks for nothing", async () => {
+  it("removes the master password (issue #190)", async () => {
+    await call("set-security-enabled", false, PASSWORD);
+    expect(storeData.get("masterPasswordCredential")).toBeNull();
+    expect(await state()).toMatchObject({ enabled: false, hasPassword: false });
+  });
+
+  it("keeps the password when the one entered is wrong", async () => {
+    await call("set-security-enabled", false, "nope");
+    expect(storeData.get("masterPasswordCredential")).toBe(credential);
+  });
+
+  it("can't be switched back on without a new password", async () => {
     await call("set-security-enabled", false, PASSWORD);
     const result = await call<SecurityUpdate>("set-security-enabled", true);
-    expect(result).toMatchObject({ ok: true, state: { enabled: true, locked: false } });
+    expect(result).toMatchObject({ ok: false, state: { enabled: false } });
+    expect(storeData.get("securityControlsEnabled")).toBe(false);
+    expect(storeData.get("masterPasswordCredential")).toBeNull();
+  });
+
+  it("switching back on sets a new password, as the first time", async () => {
+    await call("set-security-enabled", false, PASSWORD);
+    const result = await call<SecurityResult>("set-master-password", {
+      password: "brand new",
+      confirm: "brand new",
+    });
+    expect(result.ok).toBe(true);
+    expect(await state()).toMatchObject({ enabled: true, hasPassword: true, locked: false });
+    expect((await call<SecurityUpdate>("set-security-enabled", false, PASSWORD)).ok).toBe(false);
+    expect((await call<SecurityUpdate>("set-security-enabled", false, "brand new")).ok).toBe(true);
+  });
+});
+
+describe("a password kept while the lock is off (before issue #190)", () => {
+  it("is dropped at launch", async () => {
+    await register({ enabled: false });
+    expect(storeData.get("masterPasswordCredential")).toBeNull();
+    expect((await state()).hasPassword).toBe(false);
+  });
+
+  it("is replaced by a new one without asking for it", async () => {
+    await register({ enabled: false });
+    storeData.set("masterPasswordCredential", credential);
+    const result = await call<SecurityResult>("set-master-password", {
+      password: "brand new",
+      confirm: "brand new",
+    });
+    expect(result.ok).toBe(true);
+    expect(storeData.get("masterPasswordCredential")).not.toBe(credential);
+  });
+
+  it("is dropped when it arrives from the account with the lock off", async () => {
+    const security = await register({ enabled: false });
+    storeData.set("masterPasswordCredential", credential);
+    security.refreshLockOptions();
+    expect(storeData.get("masterPasswordCredential")).toBeNull();
+  });
+
+  it("isn't touched while the lock is on", async () => {
+    const security = await register({ enabled: true });
+    security.refreshLockOptions();
+    expect(storeData.get("masterPasswordCredential")).toBe(credential);
   });
 });
 

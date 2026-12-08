@@ -24,21 +24,20 @@ export default function SecuritySection() {
     return window.electronAPI.security.onStateChanged(setSecurity);
   }, []);
 
-  // Switching the toggle on for the first time has to collect a password
-  // before anything is stored. Switching it off asks for that password, so
-  // nobody at an unlocked window can turn the lock off (issue #111). Switching
-  // it back on is just the flag, because the credential survives switching it
-  // off.
+  // Switching the toggle on always collects a new password before anything is
+  // stored, since switching it off removes the password (issue #190).
+  // Switching it off asks for that password, so nobody at an unlocked window
+  // can turn the lock off (issue #111).
   const handleToggle = async () => {
-    if (!security.enabled && !security.hasPassword) {
+    if (!security.enabled) {
       setPasswordDialog("set");
       return;
     }
-    if (security.enabled && security.hasPassword) {
+    if (security.hasPassword) {
       setPasswordDialog("disable");
       return;
     }
-    setSecurity((await window.electronAPI.security.setEnabled(!security.enabled)).state);
+    setSecurity((await window.electronAPI.security.setEnabled(false)).state);
   };
 
   const handleLockDelayChange = async (minutes: number) => {
@@ -54,7 +53,7 @@ export default function SecuritySection() {
       <Section title="Security">
         <SettingRow
           label="Add Security Controls"
-          info="Asks for a master password when the app starts, when you lock your computer, and after the window has been left minimized. It keeps people off your screen; it doesn't encrypt anything stored on this computer. Turning it off asks for the password."
+          info="Asks for a master password when the app starts, when you lock your computer, and after the window has been left minimized. It keeps people off your screen; it doesn't encrypt anything stored on this computer. Turning it off asks for the password and removes it, so turning it on again asks for a new one."
         >
           <Toggle checked={security.enabled} onChange={handleToggle} />
         </SettingRow>

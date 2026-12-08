@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Turning security controls off now removes the master password.** Switching **Add Security Controls** off asked for the password but kept it, so switching it back on brought the old password back without asking and there was no way to have none again. Turning it off now removes the password from this computer and, when you're signed in, from your account, so your other computers drop it too; turning it on again asks for a new one, like the first time. A password kept this way by an earlier version is removed when the app starts. Applies on Windows and macOS.
 
 ## [0.1.124] (2026-12-08)
 - **The floating YouTube player now stays inside the app.** It used to be the system picture-in-picture window, which floated on top of every app on your desktop and could sit outside the Largs Hub window. It is now a small player in the bottom-right corner of the app, above whatever service or Home is on screen, that you can drag anywhere inside the service area but never out of it. It follows the window when you resize it, hides while a dialog such as Settings is open, and goes away with the window when you minimize it or switch to another app. Hover it for **Back to YouTube** and close, and click the video to pause or play. Applies on Windows and macOS.
