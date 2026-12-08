@@ -87,7 +87,11 @@ function makePage(hostname: string) {
     [PRIVACY_VERTICAL_ID, PRIVACY_HORIZONTAL_ID].map(
       (id) => panels.get(id)?.style.display === "none",
     );
-  return { state, inject, check, hidden, listeners };
+  const size = (width: number, height: number) => {
+    window.innerWidth = width;
+    window.innerHeight = height;
+  };
+  return { state, inject, check, hidden, listeners, size };
 }
 
 describe("privacy cover over full-screen media", () => {
@@ -131,6 +135,34 @@ describe("privacy cover over full-screen media", () => {
     ];
     page.inject();
     expect(page.hidden()).toEqual([false, false]);
+  });
+
+  it("stays put over chat photos in a small window", () => {
+    // A narrow window: WhatsApp scrolls sideways, and a chat photo or link
+    // preview is now over half the window wide and roughly centred in it
+    const page = makePage("web.whatsapp.com");
+    page.size(490, 768);
+    page.state.media = [
+      { rect: { left: 148, top: 230, width: 282, height: 300 } },
+      { rect: { left: 140, top: -260, width: 330, height: 330 } },
+    ];
+    page.inject();
+    expect(page.hidden()).toEqual([false, false]);
+  });
+
+  it("ignores a large centred image scrolled off the top of the window", () => {
+    const page = makePage("web.whatsapp.com");
+    page.state.media = [{ rect: { left: 430, top: -700, width: 340, height: 600 } }];
+    page.inject();
+    expect(page.hidden()).toEqual([false, false]);
+  });
+
+  it("still steps aside for the viewer in a small window", () => {
+    const page = makePage("web.whatsapp.com");
+    page.size(490, 768);
+    page.state.media = [{ rect: { left: 45, top: 90, width: 400, height: 560 } }];
+    page.inject();
+    expect(page.hidden()).toEqual([true, true]);
   });
 
   it("leaves other services' large images covered", () => {

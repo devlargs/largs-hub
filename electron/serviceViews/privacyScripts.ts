@@ -37,9 +37,16 @@ export function clampPercent(value: unknown, fallback: number): number {
 // than real full screen. The viewer is recognised by its markers, or failing
 // that by a photo or video that fills much of the window and sits centred in
 // it — chat thumbnails are smaller and hug one side of the conversation. The
-// cover comes back as soon as the viewer closes. Installed once per page; each
+// cover comes back as soon as the viewer closes. "Much of the window" alone
+// isn't enough in a small window, where a chat photo (WhatsApp caps those at
+// about 330px) is already half the width: the media also has to be centred
+// top to bottom, which rules out ones scrolled out of view, and bigger than a
+// chat photo can be (MIN_VIEWER_MEDIA_PX). In a very small window the cover
+// may then stay over the viewer; it never lifts over the chat. Installed once per page; each
 // later injection just re-runs the check (re-applying the panels' style
 // clears the display it set).
+const MIN_VIEWER_MEDIA_PX = 420;
+
 export const PRIVACY_WATCH_SCRIPT = `
       if (typeof window.${PRIVACY_WATCH_HOOK} === 'function') { window.${PRIVACY_WATCH_HOOK}(); return; }
       const ids = ['${PRIVACY_VERTICAL_ID}', '${PRIVACY_HORIZONTAL_ID}'];
@@ -52,7 +59,9 @@ export const PRIVACY_WATCH_SCRIPT = `
         for (const el of document.querySelectorAll('img, video')) {
           const r = el.getBoundingClientRect();
           if (r.width < vw * 0.5 && r.height < vh * 0.6) continue;
+          if (r.width < ${MIN_VIEWER_MEDIA_PX} && r.height < ${MIN_VIEWER_MEDIA_PX}) continue;
           if (Math.abs(r.left + r.width / 2 - vw / 2) > vw * 0.1) continue;
+          if (Math.abs(r.top + r.height / 2 - vh / 2) > vh * 0.2) continue;
           if (visible(el)) return true;
         }
         return false;
