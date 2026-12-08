@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.118] (2026-12-08)
 - **One YouTube per workspace.** Once YouTube is added, its tile in the add-a-service grid is greyed out and reads **Already added**, and a custom service or an edit that points at youtube.com says YouTube is already in your workspace. YouTube Music isn't affected, and a workspace that already has two YouTube services keeps them. Applies on Windows and macOS.
 - **YouTube keeps playing in a floating player.** Switch to another service while a YouTube video is playing and the video moves into a small player that stays on top of every window, so you can keep watching while you work in Gmail, Messenger or anything else. Drag it anywhere and resize it. Going back to YouTube puts the video back in the page, and so does the player's **back to tab** button, which also switches the app to YouTube. The close button pauses the video. Locking the workspace closes the player, and an idle YouTube service with a floating video is never unloaded. Applies on Windows and macOS.
 
