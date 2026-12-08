@@ -1,0 +1,92 @@
+schema: spec-driven
+
+# Project context. Every line below comes from package.json, the tsconfigs,
+# vitest.config.ts, eslint.config.mjs, .prettierrc, .nvmrc/.npmrc,
+# .github/workflows/ and CLAUDE.md.
+context: |
+  Product: Largs Hub, an open-source Rambox alternative. An Electron workspace
+  browser that hosts many web apps (Gmail, WhatsApp, Messenger, ...) as isolated
+  services in one window. Ships for Windows (NSIS .exe) and macOS (arm64 + x64
+  DMGs, macOS 13+); both unsigned. Linux AppImage target exists but is unofficial.
+
+  Stack: Electron 45, React 19 (functional components), TypeScript 6 (strict),
+  Vite 8, Tailwind CSS 4 with Catppuccin-style CSS variables (dark only),
+  zustand 5, electron-store 12, Firebase 13 web SDK (Auth email/password +
+  Firestore, renderer only, optional), electron-builder 26, Vitest 5,
+  ESLint 10 + typescript-eslint, Prettier 3 (printWidth 100, double quotes,
+  trailing commas). Node 24.22.2 exactly (.nvmrc, engines, engine-strict).
+
+  Layout:
+  - electron/      main process + preload (CommonJS, tsconfig.electron.json -> dist-electron/)
+    - window/        the frameless window, UI layer, link-preview overlay, window IPC
+    - serviceViews/  one WebContentsView per service: create, visibility, hibernation, polling, scripts
+    - messengerAutomation/  Messenger & WhatsApp automation scheduler, IPC, page scripts
+    - ipc/           ipcMain handlers (services, settings, security, cloud, passcodes, list groups)
+    - passcodes/     saved passcodes (local encryption / account vault)
+    - updater/       GitHub Releases auto-updater
+    - badge-adapters/ per-service unread-count detection
+    - shared/        pure types, layout constants and rules imported by both main and renderer (@shared/*)
+  - src/           React renderer (tsconfig.json): components/ (feature folders), hooks/, lib/ (pure logic, Firebase, cloud-sync/), store/ (zustand)
+  - test/          Vitest suites, one per module, electron mocked via test/mocks/electron.ts
+  - website/       separate Vite site with its own package.json and workflow (website.yml)
+
+  Commands:
+  - npm run typecheck   (renderer, electron and test tsconfigs, no emit)
+  - npm run lint        (ESLint)   / npm run format:check (Prettier)
+  - npm test            (Vitest, single run)
+  - npm run build       (tsc + vite build + tsc electron)
+  - npm run electron:build (installer into release/)
+  - website: cd website && npm run build
+  CI (checks.yml) runs npm audit --omit=dev, typecheck, lint, format:check, test;
+  ci.yml also builds and packages unpacked on Windows.
+
+  Conventions:
+  - Every change must work on Windows and macOS; state which platforms were reasoned about.
+  - IPC changes touch three files: handler in electron/ipc/ (or electron/window/ipc.ts),
+    electron/preload.ts, and the ElectronAPI interface in src/types.ts.
+  - Payload types live once in electron/shared/types.ts.
+  - Persistence is electron-store in main only; the renderer holds runtime state.
+  - Files stay short (~250-300 lines); split along seams with a barrel index.ts.
+  - Pure logic gets a Vitest test; extract it from Electron-importing modules to test it.
+  - Native menus only for context menus; React modals over service views use useUiLayer.
+  - Every change gets a CHANGELOG.md bullet under [Unreleased]; significant changes update README.md.
+  - Commits: one line, <=100 chars, Conventional Commits, no trailers, author Ralph Largo.
+
+  Hard constraints:
+  - Security: context isolation on, node integration off, every view sandboxed;
+    only the UI view has the preload; state-changing IPC handlers must check
+    isFromApp(event) and never take a filesystem path from the renderer.
+  - Packaged builds expose no DevTools/reload except via debug mode, refused while locked.
+  - Never launch the app or dev servers to verify; verify with typecheck, lint and tests.
+  - Website changes must never bump the version or trigger an app release.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

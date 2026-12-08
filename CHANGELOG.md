@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **OpenSpec is set up for the project.** Contributors can now plan changes as spec updates with [OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`), with the project's stack, commands and rules written into its config. Nothing changes in the app on Windows or macOS.
 
 ## [0.1.118] (2026-12-08)
 - **One YouTube per workspace.** Once YouTube is added, its tile in the add-a-service grid is greyed out and reads **Already added**, and a custom service or an edit that points at youtube.com says YouTube is already in your workspace. YouTube Music isn't affected, and a workspace that already has two YouTube services keeps them. Applies on Windows and macOS.
