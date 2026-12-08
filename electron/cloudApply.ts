@@ -21,6 +21,7 @@ import { fromHomeRelative } from "./cloudDeviceSettings";
 import { applyLoginItem } from "./ipc/loginItem";
 import { refreshDevTools } from "./devTools";
 import { automationGate } from "./automationRunner";
+import { seedGoogleLogin } from "./googleLoginShare";
 
 // Writing a workspace from the cloud into the store, and doing what the normal
 // setters would have done afterwards: views for added and removed services,
@@ -45,6 +46,7 @@ export async function applyCloudWorkspace(workspace: CloudWorkspace): Promise<vo
 
   // Icon files first, so no service points at one that isn't on disk yet
   workspace.services = withSyncedIcons(workspace);
+  await seedNewServices(before.services, workspace.services);
 
   for (const key of SYNCED_KEYS) {
     if (!sameJson(before[key], workspace[key])) {
@@ -93,6 +95,16 @@ function withSyncedIcons(workspace: CloudWorkspace): Service[] {
     const file = customIconFileName(service.icon);
     return file && !customIconExists(file) ? { ...service, icon: "" } : service;
   });
+}
+
+// A service from another computer starts with this computer's latest Google
+// login, like one added here (issue #196). Before the list is stored, so
+// nothing can load its view ahead of the login.
+async function seedNewServices(previous: Service[], next: Service[]): Promise<void> {
+  const previousIds = new Set(previous.map((s) => s.id));
+  for (const service of next) {
+    if (!previousIds.has(service.id)) await seedGoogleLogin(service.id);
+  }
 }
 
 // The size is used the next time the window opens; its position stays this

@@ -10,7 +10,8 @@ import {
   toCookieToSet,
 } from "./googleLogin";
 
-// Starts a new service signed in to Google, with the login of the service the
+// Starts a new service (added here, or synced from another computer through
+// cloudApply.ts) signed in to Google, with the login of the service the
 // user last signed in to Google from (googleLogin.ts has the rules). An
 // existing service gets the same login when it opens Google's sign-in page
 // without one of its own; a service already signed in keeps its account, so

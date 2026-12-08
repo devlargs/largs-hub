@@ -50,7 +50,7 @@ While a service's or sign-in popup's top-level page is on accounts.google.com, i
 
 ### Requirement: New services start signed in to Google
 
-When a service is added, the app SHALL copy the Google login (google.com and youtube.com sign-in cookies) into it before its page first loads, from the service the user most recently signed in to Google from while it is still signed in, else from the first other service signed in to Google. This SHALL happen for every new service, whatever website it is for, including custom services unrelated to Google. With none signed in, or if copying fails, the new service SHALL start signed out.
+When a service is added, the app SHALL copy the Google login (google.com and youtube.com sign-in cookies) into it before its page first loads, from the service the user most recently signed in to Google from while it is still signed in, else from the first other service signed in to Google. This SHALL happen for every new service, whatever website it is for, including custom services unrelated to Google, and whether it was added on this computer or arrived from another computer through cloud sync. With none signed in, or if copying fails, the new service SHALL start signed out.
 
 #### Scenario: Adding Google Chat after Gmail
 
@@ -66,6 +66,16 @@ When a service is added, the app SHALL copy the Google login (google.com and you
 
 - **WHEN** the user is signed in to Google in Gmail and adds a custom service for a site that has nothing to do with Google
 - **THEN** the new service also gets the Google login
+
+#### Scenario: Service added on another computer
+
+- **WHEN** the user is signed in to Google in Gmail on this computer and a Google Calendar service added on another computer arrives through cloud sync
+- **THEN** Google Calendar first loads here already signed in to this computer's Google account, without passing through Google's sign-in page
+
+#### Scenario: Synced update to an existing service
+
+- **WHEN** cloud sync brings a change to a service that was already on this computer
+- **THEN** no Google login is copied into it and it keeps whatever account it had
 
 ### Requirement: Sign in with Google reuses the existing account
 

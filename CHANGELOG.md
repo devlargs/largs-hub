@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Services synced from another computer now start signed in to Google.** A service added here starts signed in to the Google account you last signed in with on this computer, but one that arrived from another computer through your Largs Hub account started signed out, and only picked up the login after its page reached Google's sign-in page (with a reload), or never if the page just showed a signed-out state. A synced service now gets the same Google login as one added here before it first loads. Applies on Windows and macOS.
 
 ## [0.1.125] (2026-12-08)
 - **The tray icon stays the Largs Hub icon when you have unread messages.** With **Close to tray** or **Minimize to tray** on, any unread message replaced the tray icon with a plain red circle and a number, so you couldn't tell which app it was. On Windows the icon now stays the app icon and gets a red dot in its corner (the count is in the tooltip, the tray menu and the taskbar button). On macOS the menu-bar icon is now a proper menu-bar icon that follows light and dark menu bars, sharp on Retina screens, with the unread count shown next to it. Applies on Windows and macOS.
