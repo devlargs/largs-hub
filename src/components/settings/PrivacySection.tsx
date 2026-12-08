@@ -2,6 +2,7 @@ import type { AppSettings, Service } from "../../types";
 import type { AppSettingsApi } from "./useAppSettings";
 import { Section, SettingRow, Slider } from "./controls";
 import HiddenServicesTable from "./HiddenServicesTable";
+import PrivacyPatternSelect from "./PrivacyPatternSelect";
 
 type PrivacyKey = Extract<
   keyof AppSettings,
@@ -39,6 +40,7 @@ export interface HiddenServicesProps {
 export default function PrivacySection({
   settings,
   preview,
+  save,
   hiddenServices,
   onUnhideService,
 }: AppSettingsApi & HiddenServicesProps) {
@@ -56,6 +58,15 @@ export default function PrivacySection({
           />
         </SettingRow>
       ))}
+      <SettingRow
+        label="Cover pattern"
+        info="The faint pattern drawn on both covers, so a covered part of the page reads as a privacy screen. Choose No pattern for a plain cover."
+      >
+        <PrivacyPatternSelect
+          value={settings.privacyPattern}
+          onChange={(v) => void save("privacyPattern", v)}
+        />
+      </SettingRow>
       <HiddenServicesTable services={hiddenServices} onUnhide={onUnhideService} />
     </Section>
   );

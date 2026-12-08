@@ -26,6 +26,7 @@ import {
   setCloudPasscodeKey,
 } from "../passcodes";
 import { applyCloudWorkspace, customIconExists } from "../cloudApply";
+import { exportSyncedIcons } from "../customIconSync";
 import { isWorkspaceLocked, setRemoteLock } from "./security";
 import { LAUNCHED_AT_LOGIN_ARG } from "./loginItem";
 
@@ -88,6 +89,8 @@ function exportWorkspace(): CloudWorkspaceExport {
   const workspace = pickCloudWorkspace(store.store, os.homedir());
   // Passcodes aren't in the store while signed in: they're in memory, sealed
   workspace.passcodeVault = exportCloudPasscodes();
+  // Uploaded icons aren't in the store either: they're files in custom-icons/
+  workspace.customIcons = exportSyncedIcons(workspace.services);
   return { workspace, fingerprint: workspaceFingerprint(workspace) };
 }
 

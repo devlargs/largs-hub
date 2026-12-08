@@ -19,10 +19,10 @@ const PARALLELIZATION = 1;
 const KEY_LENGTH = 64;
 const SALT_BYTES = 16;
 
-// A short PIN is guessable at the lock screen even with the attempt throttle
-// (lockPolicy.ts), so the floor is six (issue #111). Passwords set before the
-// floor was raised keep working; only new ones are checked.
-export const MIN_PASSWORD_LENGTH = 6;
+// The attempt throttle (lockPolicy.ts) keeps a short PIN from being brute-forced
+// at the lock screen, so a four-character PIN is allowed (issue #153; it was six
+// after #111). Passwords set before keep working; only new ones are checked.
+export const MIN_PASSWORD_LENGTH = 4;
 
 // Shared by the "set a password" and "change password" flows so both reject the
 // same things with the same words.

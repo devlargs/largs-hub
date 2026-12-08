@@ -3,6 +3,8 @@
 // can be snapshot-tested (test/serviceViewScripts.test.ts): a stray edit to an
 // id or selector here silently breaks the overlay or call it drives.
 
+import { privacyPatternCss } from "../shared/privacyPatterns";
+
 // --- Blur when inactive ------------------------------------------------------
 
 export const BLUR_OVERLAY_ID = "__largs_blur_overlay__";
@@ -30,20 +32,18 @@ export const REMOVE_BLUR_SCRIPT = `
 // uncovered remainder. The vertical cover comes down from the top over a share
 // of the page height; the horizontal one comes in from the left over a share of
 // the page width. Each has its own size and opacity, and a size of 0 turns that
-// cover off. The panels carry a faint diagonal stripe so a cover reads as a
-// deliberate privacy screen rather than a blank or broken page.
+// cover off. The panels carry a faint pattern of the user's choice (diagonal
+// stripes by default, or none) so a cover reads as a deliberate privacy screen
+// rather than a blank or broken page (electron/shared/privacyPatterns.ts).
 export const PRIVACY_VERTICAL_ID = "__largs_privacy_overlay__";
 export const PRIVACY_HORIZONTAL_ID = "__largs_privacy_overlay_h__";
-
-// No single quotes: the CSS is embedded in a single-quoted string in the script.
-export const PRIVACY_PATTERN =
-  "repeating-linear-gradient(45deg,rgba(205,214,244,0.06) 0 2px,transparent 2px 14px)";
 
 export interface PrivacySettings {
   verticalPercent: unknown;
   verticalOpacity: unknown;
   horizontalPercent: unknown;
   horizontalOpacity: unknown;
+  pattern: unknown;
 }
 
 export function clampPercent(value: unknown, fallback: number): number {
@@ -59,7 +59,7 @@ export function buildPrivacyScript(settings: PrivacySettings): string {
   const horizontalOpacity = clampPercent(settings.horizontalOpacity, 100) / 100;
   const base =
     "position:fixed;top:0;left:0;background-color:#181825;" +
-    `background-image:${PRIVACY_PATTERN};` +
+    privacyPatternCss(settings.pattern) +
     "z-index:2147483647;pointer-events:none;";
   const verticalCss =
     verticalPercent > 0

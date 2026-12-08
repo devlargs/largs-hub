@@ -8,9 +8,11 @@ import { sanitizeRecentEmojis } from "./recentEmojis";
 import { sanitizeStoredPrefs } from "./automationPrefs";
 import { DEFAULT_ZOOM, sanitizeZoom } from "./zoom";
 import { customIconFileName } from "./iconCleanup";
+import { referencedIconFiles, sanitizeCustomIcons } from "./cloudIcons";
 import { restorableTasks, sanitizeAutoStops } from "./automationRestore";
 import { validateSpec } from "./messengerAutomation/validation";
 import { sanitizeVault } from "./passcodes/cloudCrypto";
+import { DEFAULT_PRIVACY_PATTERN, sanitizePrivacyPattern } from "./shared/privacyPatterns";
 import {
   DEFAULT_WINDOW_SIZE,
   sanitizeCloudCredential,
@@ -29,8 +31,9 @@ import {
 // Synced: SYNCED_KEYS below, copied as they are, plus two that are translated
 // for the other computer (cloudDeviceSettings.ts): the window's size (its
 // position stays here) and the download folder, as a path under the home
-// folder. Never synced, because it only means something on this computer or
-// belongs to this install:
+// folder. Uploaded icon files ride along as data URLs (cloudIcons.ts), and
+// passcodes sealed (passcodes/). Never synced, because it only means
+// something on this computer or belongs to this install:
 //   windowBounds x/y               - this screen's layout
 //   lastActiveServiceId            - where you were on this computer
 //   lastGoogleSignInServiceId      - points at a login, and logins don't sync
@@ -40,7 +43,7 @@ import {
 //   cloudDeviceId                  - identifies this computer to the account
 
 // The workspace keys that aren't a store key of the same name and type
-type TranslatedKey = "windowSize" | "downloadFolderInHome" | "passcodeVault";
+type TranslatedKey = "windowSize" | "downloadFolderInHome" | "passcodeVault" | "customIcons";
 export type SyncedStoreKey = Exclude<CloudWorkspaceKey, TranslatedKey>;
 
 export const SYNCED_KEYS: readonly SyncedStoreKey[] = [
@@ -56,6 +59,7 @@ export const SYNCED_KEYS: readonly SyncedStoreKey[] = [
   "privacyOpacity",
   "privacyHorizontalPercent",
   "privacyHorizontalOpacity",
+  "privacyPattern",
   "serviceZoom",
   "messageListGroups",
   "recentEmojis",
@@ -100,6 +104,7 @@ const DEFAULTS: Omit<CloudWorkspace, "schemaVersion" | "services"> = {
   privacyOpacity: 100,
   privacyHorizontalPercent: 0,
   privacyHorizontalOpacity: 100,
+  privacyPattern: DEFAULT_PRIVACY_PATTERN,
   serviceZoom: {},
   messageListGroups: [],
   recentEmojis: [],
@@ -116,6 +121,7 @@ const DEFAULTS: Omit<CloudWorkspace, "schemaVersion" | "services"> = {
   automationTasks: [],
   automationAutoStops: [],
   passcodeVault: null,
+  customIcons: {},
 };
 
 const BOOLEAN_KEYS = [
@@ -140,30 +146,19 @@ const PERCENT_KEYS = [
 
 export interface SanitizeOptions {
   // Whether an uploaded icon file exists on this computer. A service whose
-  // custom icon isn't here falls back to its built-in icon (icon files don't
-  // sync yet). Left out, every icon is kept as it is.
+  // custom icon isn't here, and doesn't come with the workspace either, falls
+  // back to its built-in icon. Left out, every icon is kept as it is.
   iconExists?: (fileName: string) => boolean;
   // The services already on this computer. A service this computer has a
   // custom icon for keeps it when the cloud copy has none (or one whose file
   // isn't here), so a computer without the file can't wipe the icon from the
   // one that has it.
   localServices?: readonly Service[];
-  // This computer's workspace. A field the account's copy doesn't have at all
-  // (it was written by a version that didn't sync it yet) keeps this value,
-  // instead of falling to the default and wiping the setting here: an older
-  // copy would otherwise turn the workspace lock off and drop its password.
+  // This computer's own workspace (pickCloudWorkspace). A field the cloud copy
+  // doesn't have at all keeps this value instead of the default: a copy saved
+  // by an older version has no lock fields, and the defaults ("lock off, no
+  // password") would switch this computer's lock off (issue #152).
   local?: CloudWorkspace;
-}
-
-// The passcode vault has its own merge (seedPasscodes), so it's never filled in
-const NOT_FILLED: ReadonlySet<string> = new Set(["schemaVersion", "passcodeVault"]);
-
-function fillMissing(r: Record<string, unknown>, local: CloudWorkspace): Record<string, unknown> {
-  const filled = { ...r };
-  for (const [key, value] of Object.entries(local)) {
-    if (filled[key] === undefined && !NOT_FILLED.has(key)) filled[key] = value;
-  }
-  return filled;
 }
 
 // Services the same way add-service checks them, one bad or repeated entry
@@ -220,7 +215,14 @@ function minutes(raw: unknown, fallback: number): number {
 // One canonical shape for both directions, so a workspace read from the store
 // and the same workspace read back from the cloud fingerprint the same.
 function normalize(r: Record<string, unknown>, options: SanitizeOptions): CloudWorkspace {
-  const services = sanitizeServices(r.services, options);
+  // Icons that come with the workspace count as here: cloudApply.ts writes
+  // their files before the services that point at them reach the store.
+  const incomingIcons = sanitizeCustomIcons(r.customIcons);
+  const hasIcon = options.iconExists;
+  const iconExists = hasIcon
+    ? (file: string) => Object.prototype.hasOwnProperty.call(incomingIcons, file) || hasIcon(file)
+    : undefined;
+  const services = sanitizeServices(r.services, { ...options, iconExists });
   const ids = services.map((s) => s.id);
   const workspace: CloudWorkspace = {
     schemaVersion: 1,
@@ -230,6 +232,7 @@ function normalize(r: Record<string, unknown>, options: SanitizeOptions): CloudW
       r.hibernateInactiveMinutes,
       DEFAULTS.hibernateInactiveMinutes,
     ),
+    privacyPattern: sanitizePrivacyPattern(r.privacyPattern),
     serviceZoom: sanitizeServiceZoom(r.serviceZoom, ids),
     messageListGroups: sanitizeStoredGroups(r.messageListGroups),
     recentEmojis: sanitizeRecentEmojis(r.recentEmojis),
@@ -245,6 +248,7 @@ function normalize(r: Record<string, unknown>, options: SanitizeOptions): CloudW
     automationAutoStops: sanitizeAutoStops(r.automationAutoStops, ids),
     // Sealed: main checks its shape here and opens it only with the key
     passcodeVault: sanitizeVault(r.passcodeVault),
+    customIcons: sanitizeCustomIcons(incomingIcons, referencedIconFiles(services)),
   };
   // A lock with no password can't lock anything, so it can't arrive switched on
   workspace.securityControlsEnabled =
@@ -282,9 +286,24 @@ export function sanitizeCloudWorkspace(
   options: SanitizeOptions = {},
 ): CloudWorkspace | null {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
-  const r = raw as Record<string, unknown>;
-  if (r.schemaVersion !== 1) return null;
-  return normalize(options.local ? fillMissing(r, options.local) : r, options);
+  if ((raw as Record<string, unknown>).schemaVersion !== 1) return null;
+  return normalize(withLocalFallback(raw as Record<string, unknown>, options.local), options);
+}
+
+// Fields missing from the cloud copy (Firestore drops undefined, so missing
+// means absent) are filled from this computer's workspace. Passcodes are left
+// out: passcodes/ decides what an account without a vault means.
+function withLocalFallback(
+  r: Record<string, unknown>,
+  local: CloudWorkspace | undefined,
+): Record<string, unknown> {
+  if (!local) return r;
+  const filled: Record<string, unknown> = { ...r };
+  for (const [key, value] of Object.entries(local)) {
+    if (key === "passcodeVault" || key === "schemaVersion") continue;
+    if (filled[key] === undefined) filled[key] = value;
+  }
+  return filled;
 }
 
 export { workspaceFingerprint, workspaceSize } from "./cloudFingerprint";

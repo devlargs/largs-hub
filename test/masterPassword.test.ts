@@ -17,10 +17,10 @@ describe("validateNewPassword", () => {
     expect(validateNewPassword(undefined, undefined)).toBe("Enter a password.");
   });
 
-  it("asks for at least six characters", () => {
-    expect(MIN_PASSWORD_LENGTH).toBe(6);
-    expect(validateNewPassword("12345", "12345")).toBe("Use at least 6 characters.");
-    expect(validateNewPassword("123456", "123456")).toBeNull();
+  it("asks for at least four characters", () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(4);
+    expect(validateNewPassword("123", "123")).toBe("Use at least 4 characters.");
+    expect(validateNewPassword("1234", "1234")).toBeNull();
   });
 
   it("rejects one that is too short", () => {

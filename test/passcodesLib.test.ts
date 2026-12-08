@@ -3,6 +3,7 @@ import {
   ALL_SERVICES_LABEL,
   buildPasscodeDraft,
   passcodeServiceName,
+  serviceOptionLabel,
   sortPasscodes,
 } from "../src/lib/passcodes";
 import type { Passcode, Service } from "../src/types";
@@ -45,5 +46,14 @@ describe("buildPasscodeDraft", () => {
     expect(
       buildPasscodeDraft({ label: "PIN", username: "", serviceId: "svc-a", secret: " 12 " }),
     ).toEqual({ label: "PIN", username: "", serviceId: "svc-a", secret: " 12 " });
+  });
+});
+
+describe("serviceOptionLabel", () => {
+  it("shows the site next to the name, so a renamed service can be told apart", () => {
+    expect(serviceOptionLabel({ name: "Gitlab", url: "https://www.messenger.com/" })).toBe(
+      "Gitlab (messenger.com)",
+    );
+    expect(serviceOptionLabel({ name: "Broken", url: "nope" })).toBe("Broken");
   });
 });

@@ -51,6 +51,7 @@ const fullStore = {
   privacyOpacity: 90,
   privacyHorizontalPercent: 10,
   privacyHorizontalOpacity: 80,
+  privacyPattern: "dots",
   debugMode: true,
   serviceZoom: { a: 1.25 },
   messageListGroups: [],
@@ -89,6 +90,7 @@ describe("pickCloudWorkspace", () => {
         "windowSize",
         "downloadFolderInHome",
         "passcodeVault",
+        "customIcons",
         ...SYNCED_KEYS,
       ].sort(),
     );
@@ -188,6 +190,15 @@ describe("sanitizeCloudWorkspace", () => {
     });
   });
 
+  it("keeps a known privacy pattern and defaults an unknown one", () => {
+    expect(sanitizeCloudWorkspace({ ...valid(), privacyPattern: "none" })?.privacyPattern).toBe(
+      "none",
+    );
+    expect(sanitizeCloudWorkspace({ ...valid(), privacyPattern: "plaid" })?.privacyPattern).toBe(
+      "diagonal",
+    );
+  });
+
   it("sanitizes the lock delay and the hibernation time", () => {
     expect(sanitizeCloudWorkspace({ ...valid(), lockDelayMinutes: 7 })?.lockDelayMinutes).toBe(10);
     expect(sanitizeCloudWorkspace({ ...valid(), lockDelayMinutes: 5 })?.lockDelayMinutes).toBe(5);
@@ -264,6 +275,20 @@ describe("sanitizeCloudWorkspace", () => {
     expect(result?.services.map((s) => s.icon)).toEqual(["custom:here.png", "slack.png"]);
   });
 
+  it("keeps a custom icon whose file comes with the workspace (issue #157)", () => {
+    const icon = "data:image/png;base64,iVBORw0KGgo=";
+    const result = sanitizeCloudWorkspace(
+      {
+        ...valid(),
+        services: [service("a", { icon: "custom:abc-123.png" })],
+        customIcons: { "abc-123.png": icon, "unused.png": icon, "bad.png": "data:text/html,x" },
+      },
+      { iconExists: () => false },
+    );
+    expect(result?.services[0].icon).toBe("custom:abc-123.png");
+    expect(result?.customIcons).toEqual({ "abc-123.png": icon });
+  });
+
   it("switches the lock off when it arrives without a usable password", () => {
     const noPassword = sanitizeCloudWorkspace({ ...valid(), masterPasswordCredential: null });
     expect(noPassword?.securityControlsEnabled).toBe(false);
@@ -275,33 +300,33 @@ describe("sanitizeCloudWorkspace", () => {
     expect(costly?.securityControlsEnabled).toBe(false);
   });
 
-  it("keeps this computer's value for a field an older account copy doesn't have", () => {
-    // Written before the lock, startup and debug settings synced
-    const older = valid();
+  it("keeps this computer's lock when an older cloud copy has no lock fields (#152)", () => {
+    const local = pick(fullStore);
+    const old = valid();
     for (const key of [
       "securityControlsEnabled",
       "masterPasswordCredential",
-      "lockDelayMinutes",
       "launchAtStartup",
+      "automationTasks",
     ]) {
-      delete older[key];
+      delete old[key];
     }
-    older.debugMode = false; // present in the copy, so the copy wins
-    const local = pick(fullStore);
-    const result = sanitizeCloudWorkspace(older, { local });
+    const result = sanitizeCloudWorkspace(old, { local });
     expect(result?.securityControlsEnabled).toBe(true);
     expect(result?.masterPasswordCredential).toEqual(CREDENTIAL);
-    expect(result?.lockDelayMinutes).toBe(30);
     expect(result?.launchAtStartup).toBe(true);
-    expect(result?.debugMode).toBe(false);
-    // An explicit "off" in the copy still turns the lock off here
-    const off = sanitizeCloudWorkspace(
+    expect(result?.automationTasks).toEqual(local.automationTasks);
+    // Without this computer's workspace, missing still means the default
+    expect(sanitizeCloudWorkspace(old)?.securityControlsEnabled).toBe(false);
+  });
+
+  it("still applies a lock switched off on another computer", () => {
+    const result = sanitizeCloudWorkspace(
       { ...valid(), securityControlsEnabled: false, masterPasswordCredential: null },
-      { local },
+      { local: pick(fullStore) },
     );
-    expect(off?.securityControlsEnabled).toBe(false);
-    // Without the local copy, a missing field still falls to the default
-    expect(sanitizeCloudWorkspace(older)?.securityControlsEnabled).toBe(false);
+    expect(result?.securityControlsEnabled).toBe(false);
+    expect(result?.masterPasswordCredential).toBeNull();
   });
 
   it("drops automation for missing services, bad specs and bad auto-stops", () => {

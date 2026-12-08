@@ -1,5 +1,7 @@
 import type { WebContents } from "electron";
 import { passcodeVault, passcodesForService, typeInto } from "../passcodes";
+import { store } from "../store";
+import { servicesOnSameSite } from "./passcodeSites";
 import { viewState } from "./state";
 
 // "Fill passcode" in a service's right-click menu (Settings → Passcodes). Only
@@ -11,7 +13,8 @@ export function passcodeMenuItems(
   params: Electron.ContextMenuParams,
 ): Electron.MenuItemConstructorOptions[] {
   if (!params.isEditable || viewState.viewsSuppressed) return [];
-  const passcodes = passcodesForService(passcodeVault.list(), serviceId);
+  const related = servicesOnSameSite(store.get("services"), serviceId, contents.getURL());
+  const passcodes = passcodesForService(passcodeVault.list(), serviceId, related);
   if (passcodes.length === 0) return [];
 
   const fill = (text: string | null) => {

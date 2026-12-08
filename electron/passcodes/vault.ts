@@ -21,6 +21,9 @@ export interface PasscodeCrypto {
   isEncryptionAvailable(): boolean;
   encryptString(value: string): Buffer;
   decryptString(buffer: Buffer): string;
+  // False for a passcode encrypted the old way, which is then encrypted again
+  // the current way once it has been read (appKeyCrypto.ts, macOS)
+  isCurrent?(buffer: Buffer): boolean;
 }
 
 export interface StoredPasscode extends Passcode {
@@ -114,16 +117,21 @@ export function checkDraft(raw: unknown, serviceIds: readonly string[]): DraftCh
 
 /**
  * The passcodes offered in a service's right-click menu: the ones tied to that
- * service first, then the ones for every service, each group by name.
+ * service first, then the ones tied to another service on the same site
+ * (`related`), then the ones for every service, each group by name.
  */
 export function passcodesForService<T extends Passcode>(
   passcodes: readonly T[],
   serviceId: string,
+  related: ReadonlySet<string> = new Set([serviceId]),
 ): T[] {
   const byLabel = (a: T, b: T) =>
     a.label.localeCompare(b.label, undefined, { sensitivity: "base" });
   return [
     ...passcodes.filter((p) => p.serviceId === serviceId).sort(byLabel),
+    ...passcodes
+      .filter((p) => p.serviceId !== null && p.serviceId !== serviceId && related.has(p.serviceId))
+      .sort(byLabel),
     ...passcodes.filter((p) => p.serviceId === null).sort(byLabel),
   ];
 }
@@ -150,6 +158,15 @@ export function createPasscodeVault(options: {
   const now = options.now ?? Date.now;
   const load = () => sanitizeStoredPasscodes(read());
   const encrypt = (secret: string) => ENC_PREFIX + crypto.encryptString(secret).toString("base64");
+  // Best effort: if it fails, the old encryption still reads it next time
+  const upgrade = (id: string, secret: string) => {
+    try {
+      const sealed = encrypt(secret);
+      write(load().map((p) => (p.id === id ? { ...p, secret: sealed } : p)));
+    } catch {
+      // Left as it was
+    }
+  };
 
   return {
     available: () => crypto.isEncryptionAvailable(),
@@ -202,9 +219,9 @@ export function createPasscodeVault(options: {
       const entry = load().find((p) => p.id === id);
       if (!entry) return null;
       try {
-        const secret = crypto.decryptString(
-          Buffer.from(entry.secret.slice(ENC_PREFIX.length), "base64"),
-        );
+        const buffer = Buffer.from(entry.secret.slice(ENC_PREFIX.length), "base64");
+        const secret = crypto.decryptString(buffer);
+        if (secret && crypto.isCurrent && !crypto.isCurrent(buffer)) upgrade(entry.id, secret);
         return secret || null;
       } catch {
         // Encrypted under another user account or machine

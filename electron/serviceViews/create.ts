@@ -29,6 +29,7 @@ import { attachPhoneStatus } from "./phoneStatus";
 import { attachRedditAppPromptBlocker } from "./redditAppPrompt";
 import { attachNavigationGuard } from "./navigationGuard";
 import { attachSignInPopups, signInPopupOptions } from "./signInPopup";
+import { attachGoogleLoginShare } from "./googleSignInShare";
 import { applyServiceSound, isServiceSilenced } from "./sound";
 import { attachLoadRecovery } from "./loadRecovery";
 
@@ -254,7 +255,8 @@ export function createServiceView(
   // Link clicks, script navigations and server redirects to anywhere else are
   // cancelled, so the service stays put (navigationGuard.ts).
   attachNavigationGuard(view, service.url, serviceHost);
-  attachSignInPopups(view, serviceHost);
+  attachSignInPopups(view, serviceHost, service.id);
+  attachGoogleLoginShare(view.webContents, service.id);
 
   // A view rebuilt for a service with running automation keeps full speed
   applyAutomationThrottling(view, service.id);

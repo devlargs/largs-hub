@@ -1,7 +1,31 @@
 # Changelog
 
 ## [Unreleased]
-- **Signing in no longer switches the workspace lock off.** If your account's workspace was last saved by an earlier version, syncing it turned the lock off and removed its password, so the lock button disappeared from the sidebar. Settings an older copy doesn't have now keep this computer's values. If your lock already went missing, turn it back on in **Settings → Security**. Applies on Windows and macOS.
+
+## [0.1.114] (2026-11-30)
+- **Copy the link of the page you're on.** Right-click anywhere in a service → **Copy Page Link** copies the address of the open page, such as a Messenger chat, a Reddit post or a Gmail email, without needing a link to click on. Applies on Windows and macOS.
+
+## [0.1.113] (2026-11-29)
+- **Releases no longer get stuck behind a docs-only fix.** The Release workflow used to skip any push that only touched docs or CI files, so when a release failed and the fix was such a commit, the code changes before it never shipped. It now runs on every push to `main` and releases whenever anything outside docs and CI changed since the last release. This is the GitHub repository only; the app is unchanged on Windows and macOS.
+- **Release builds pass the format check again.** The README's feature table is re-aligned to Prettier's style, which had stopped the Release workflow on `main`. The app is unchanged on Windows and macOS.
+- **Signing out asks first.** **Sign out** in **Settings → Account** now opens a confirmation before signing you out, so a stray click no longer stops sync. Applies on Windows and macOS.
+- **Failing CI opens an issue on its own.** When CI, Release or Electron support fails on `main`, a `ci-failure` issue opens with the failed jobs and the end of their logs. Further failures comment on it, and the next passing run closes it. This is the GitHub repository only; the app is unchanged on Windows and macOS.
+- **macOS no longer asks for your login password after an update.** The "Largs Hub wants to use your confidential information stored in Largs Hub Safe Storage" prompt came from the services' saved logins (their cookies), which Chromium encrypted with a Keychain key that macOS asks about every time the unsigned app changes. The app no longer uses the Keychain at all. Because of this, each service asks you to sign in once more after this update. Windows never asked and is unchanged.
+
+## [0.1.111] (2026-11-29)
+- **Custom service icons sync between computers.** An icon you uploaded for a service now travels with your account, so it shows the same on every computer instead of falling back to the built-in icon (or the service's initial) where the image wasn't uploaded. A computer that already has custom icons sends them up after its next sync. Applies on Windows and macOS.
+
+## [0.1.110] (2026-11-29)
+- **"Sign in with Google" reuses the Google account you're already signed in to.** When a service you added before (Reddit, say) opens Google's sign-in and isn't signed in to Google yet, it now takes the Google login from your other services (Gmail, for example), so Google shows your account instead of asking for your email and password again. A service already signed in to its own Google account keeps it. Applies on Windows and macOS.
+- **Passcodes are offered in every service on the same website.** A passcode saved for one service is now also offered in any other service that opens the same site, so a renamed service (Messenger called "Gitlab" to hide it) or a second Messenger shows all of its passcodes when you click into the sign-in fields, and in the right-click **Fill passcode** menu. **Offer it in** shows each service's website next to its name so you can tell them apart. Applies on Windows and macOS.
+- **Saved passcodes no longer ask for your computer's password.** On macOS, passcodes were kept through the Keychain, which made macOS ask for your login password after every update; they're now encrypted with a key the app keeps itself, and the ones saved before move over the first time each is used. Windows never asked and is unchanged. Your master password still guards them, and the **Saved passcodes** list in **Settings → Passcodes** now starts folded and opens with a click.
+
+## [0.1.109] (2026-11-29)
+- **Choose the privacy cover's pattern.** **Settings → Privacy → Cover pattern** picks the faint pattern the privacy covers carry: diagonal stripes (the default), crosshatch, horizontal lines, grid, dots, or **No pattern** for a plain cover. A swatch shows the one you picked, and it syncs with your account. Applies on Windows and macOS.
+
+## [0.1.107] (2026-11-29)
+- **A master password can be as short as 4 characters.** The workspace lock used to ask for at least 6, so a 4-digit PIN was refused. Repeated wrong guesses at the lock screen still make you wait. Applies on Windows and macOS.
+- **The workspace lock survives the update.** Signed in to an account, the first launch after updating to v0.1.105 or later could open unlocked, with the lock switched off and the master password gone, because the account's copy of the workspace was saved by an older version that didn't sync the lock yet. Settings missing from the account's copy now keep this computer's own values instead of falling back to the defaults. If the lock was already switched off this way, turn it back on and set a password again in **Settings → Security**. Applies on Windows and macOS.
 
 ## [0.1.106] (2026-11-27)
 - **The privacy cover has a pattern.** The panels that privacy mode draws over a service now carry a faint diagonal stripe, so a covered part of the page reads as a privacy screen rather than a blank or broken page. Applies on Windows and macOS.

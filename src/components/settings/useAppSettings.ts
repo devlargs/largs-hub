@@ -15,6 +15,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   privacyOpacity: 100,
   privacyHorizontalPercent: 0,
   privacyHorizontalOpacity: 100,
+  privacyPattern: "diagonal",
   debugMode: false,
 };
 

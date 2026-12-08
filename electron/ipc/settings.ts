@@ -6,6 +6,7 @@ import { syncTray } from "../tray";
 import { isFromApp } from "../appOrigin";
 import { applyLoginItem } from "./loginItem";
 import { refreshDevTools } from "../devTools";
+import { sanitizePrivacyPattern, type PrivacyPatternId } from "../shared/privacyPatterns";
 import {
   customIconsDir as iconsDir,
   resolveCustomIconPath as resolveIconPath,
@@ -37,6 +38,7 @@ export function registerSettingsIpc(deps: SettingsIpcDeps) {
       privacyOpacity: store.get("privacyOpacity"),
       privacyHorizontalPercent: store.get("privacyHorizontalPercent"),
       privacyHorizontalOpacity: store.get("privacyHorizontalOpacity"),
+      privacyPattern: sanitizePrivacyPattern(store.get("privacyPattern")),
       debugMode: store.get("debugMode"),
     };
   });
@@ -82,6 +84,11 @@ export function registerSettingsIpc(deps: SettingsIpcDeps) {
     ) {
       if (typeof value !== "number" || !Number.isFinite(value)) return;
       store.set(key, Math.min(100, Math.max(0, Math.round(value))));
+      refreshPrivacyOverlays();
+    } else if (key === "privacyPattern") {
+      // Only a known pattern id; anything else is ignored rather than stored
+      if (sanitizePrivacyPattern(value) !== value) return;
+      store.set("privacyPattern", value as PrivacyPatternId);
       refreshPrivacyOverlays();
     }
   });

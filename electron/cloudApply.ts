@@ -15,6 +15,8 @@ import { syncTray } from "./tray";
 import { forgetRemovedService } from "./ipc/services";
 import { refreshLockOptions } from "./ipc/security";
 import { customIconsDir, resolveCustomIconPath } from "./customIcons";
+import { writeSyncedIcons } from "./customIconSync";
+import { customIconFileName } from "./iconCleanup";
 import { fromHomeRelative } from "./cloudDeviceSettings";
 import { applyLoginItem } from "./ipc/loginItem";
 import { refreshDevTools } from "./devTools";
@@ -40,6 +42,9 @@ export async function applyCloudWorkspace(workspace: CloudWorkspace): Promise<vo
     StoreSchema,
     (typeof SYNCED_KEYS)[number]
   >;
+
+  // Icon files first, so no service points at one that isn't on disk yet
+  workspace.services = withSyncedIcons(workspace);
 
   for (const key of SYNCED_KEYS) {
     if (!sameJson(before[key], workspace[key])) {
@@ -77,6 +82,17 @@ export async function applyCloudWorkspace(workspace: CloudWorkspace): Promise<vo
   ) {
     automationGate.replaced();
   }
+}
+
+// Writes the icon files the workspace brings (cloudWorkspace.ts already counted
+// them as here). One that couldn't be written falls back to the built-in icon
+// rather than a broken image.
+function withSyncedIcons(workspace: CloudWorkspace): Service[] {
+  writeSyncedIcons(workspace.customIcons);
+  return workspace.services.map((service) => {
+    const file = customIconFileName(service.icon);
+    return file && !customIconExists(file) ? { ...service, icon: "" } : service;
+  });
 }
 
 // The size is used the next time the window opens; its position stays this

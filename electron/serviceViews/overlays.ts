@@ -25,7 +25,7 @@ export function removeBlurFromView(view: WebContentsView) {
   inject(view, REMOVE_BLUR_SCRIPT);
 }
 
-// Each cover has its own size and opacity in the global privacy settings. Re-
+// Each cover has its own size and opacity, and both share a pattern, in the global privacy settings. Re-
 // applied on every load since a navigation wipes the injected elements.
 export function applyPrivacyToView(view: WebContentsView) {
   if (view.webContents.isDestroyed()) return;
@@ -36,6 +36,7 @@ export function applyPrivacyToView(view: WebContentsView) {
       verticalOpacity: store.get("privacyOpacity"),
       horizontalPercent: store.get("privacyHorizontalPercent"),
       horizontalOpacity: store.get("privacyHorizontalOpacity"),
+      pattern: store.get("privacyPattern"),
     }),
   );
 }

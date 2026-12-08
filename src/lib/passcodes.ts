@@ -1,3 +1,4 @@
+import { siteOf } from "@shared/site";
 import type { Passcode, PasscodeDraft, Service } from "../types";
 
 // Pure helpers for Settings → Passcodes (test/passcodesLib.test.ts).
@@ -8,6 +9,16 @@ export const ALL_SERVICES_LABEL = "All services";
 export function passcodeServiceName(passcode: Passcode, services: readonly Service[]): string {
   if (passcode.serviceId === null) return ALL_SERVICES_LABEL;
   return services.find((s) => s.id === passcode.serviceId)?.name ?? ALL_SERVICES_LABEL;
+}
+
+/**
+ * A service in the "Offer it in" list, with its site, so a renamed or second
+ * copy of a service ("Gitlab" that is really Messenger) can be told apart.
+ * Its passcodes are offered in every service on that same site (issue #155).
+ */
+export function serviceOptionLabel(service: Pick<Service, "name" | "url">): string {
+  const site = siteOf(service.url);
+  return site ? `${service.name} (${site})` : service.name;
 }
 
 /** By name, ignoring case, so the list doesn't reshuffle on every edit. */

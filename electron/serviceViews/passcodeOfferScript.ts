@@ -87,19 +87,31 @@ export function parseLoginFieldFocus(message: string, token: string): LoginField
 }
 
 /**
- * Which saved passcodes a focused field offers. Only the ones tied to this
- * service: a passcode saved for every service stays in the right-click menu,
- * so it doesn't pop up on every login page in every service. A username field
- * offers only the entries that have a username.
+ * Which saved passcodes a focused field offers: the ones tied to this service
+ * or to another service on the same site (`related`, from passcodeSites.ts), so
+ * a renamed or duplicated service still offers them (issue #155). A passcode
+ * saved for every service stays in the right-click menu, so it doesn't pop up
+ * on every login page in every service. A username field offers only the
+ * entries that have a username. This service's own come first, then by name.
  */
 export function passcodesToOffer<T extends Passcode>(
   passcodes: readonly T[],
   serviceId: string,
   kind: LoginFieldKind,
+  related: ReadonlySet<string> = new Set([serviceId]),
 ): T[] {
   return passcodes
-    .filter((p) => p.serviceId === serviceId && (kind === "password" || p.username !== ""))
-    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
+    .filter(
+      (p) =>
+        p.serviceId !== null &&
+        (p.serviceId === serviceId || related.has(p.serviceId)) &&
+        (kind === "password" || p.username !== ""),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.serviceId === serviceId) - Number(a.serviceId === serviceId) ||
+        a.label.localeCompare(b.label, undefined, { sensitivity: "base" }),
+    );
 }
 
 /** Where the menu opens, in window coordinates: just under the field. */

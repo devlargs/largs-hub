@@ -10,6 +10,8 @@
 // no `electron` or `node:` imports, since this file is compiled into the main
 // bundle and pulled into the renderer bundle by Vite.
 
+import type { PrivacyPatternId } from "./privacyPatterns";
+
 export interface AppSettings {
   downloadFolder: string;
   wakeServicesAutomatically: boolean;
@@ -29,6 +31,8 @@ export interface AppSettings {
   privacyOpacity: number;
   privacyHorizontalPercent: number;
   privacyHorizontalOpacity: number;
+  // The pattern both covers carry (privacyPatterns.ts), "none" for none
+  privacyPattern: PrivacyPatternId;
   // Settings → Developer: DevTools on demand (F12 / Inspect Element)
   debugMode: boolean;
 }
@@ -357,6 +361,7 @@ export interface CloudWorkspace {
   privacyOpacity: number;
   privacyHorizontalPercent: number;
   privacyHorizontalOpacity: number;
+  privacyPattern: PrivacyPatternId;
   serviceZoom: Record<string, number>;
   messageListGroups: MessageListGroup[];
   recentEmojis: string[];
@@ -379,6 +384,10 @@ export interface CloudWorkspace {
   automationAutoStops: AutoStopState[];
   // Saved passcodes, end to end encrypted (null: none saved with the account)
   passcodeVault: CloudPasscodeVault | null;
+  // Uploaded service icons as data URLs, keyed by their file name in
+  // custom-icons/, so a "custom:<file>" icon shows on every computer
+  // (electron/cloudIcons.ts). Only files a service points at.
+  customIcons: Record<string, string>;
 }
 
 export type CloudWorkspaceKey = Exclude<keyof CloudWorkspace, "schemaVersion">;

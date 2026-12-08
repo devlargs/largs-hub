@@ -29,6 +29,7 @@ const DEFAULT_PRIVACY = {
   verticalOpacity: 100,
   horizontalPercent: 0,
   horizontalOpacity: 100,
+  pattern: "diagonal",
 };
 
 const STATIC_SCRIPTS = {
@@ -102,6 +103,7 @@ describe("buildPrivacyScript", () => {
       verticalOpacity: 80,
       horizontalPercent: 25,
       horizontalOpacity: 40,
+      pattern: "diagonal",
     });
     expect(code).toContain("width:100vw;height:30vh;opacity:0.8;");
     expect(code).toContain("width:25vw;height:100vh;opacity:0.4;");
@@ -118,8 +120,19 @@ describe("buildPrivacyScript", () => {
       verticalOpacity: "x",
       horizontalPercent: NaN,
       horizontalOpacity: null,
+      pattern: "plaid",
     });
     expect(code).toBe(buildPrivacyScript(DEFAULT_PRIVACY));
+  });
+
+  it("draws the chosen pattern, or none", () => {
+    const grid = buildPrivacyScript({ ...DEFAULT_PRIVACY, pattern: "grid" });
+    expect(() => parses(grid)).not.toThrow();
+    expect(grid).toContain("background-size:16px 16px;");
+    const plain = buildPrivacyScript({ ...DEFAULT_PRIVACY, pattern: "none" });
+    expect(() => parses(plain)).not.toThrow();
+    expect(plain).not.toContain("background-image");
+    expect(plain).toContain("background-color:#181825;");
   });
 });
 

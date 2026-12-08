@@ -11,6 +11,7 @@ import type {
   Service,
 } from "./shared/types";
 import type { StoredPasscode } from "./passcodes/vault";
+import { DEFAULT_PRIVACY_PATTERN, type PrivacyPatternId } from "./shared/privacyPatterns";
 
 // Persistent app state (electron-store) and the shapes stored in it.
 // The Service interface is intentionally duplicated in preload.ts and
@@ -53,6 +54,8 @@ export interface StoreSchema {
   privacyOpacity: number;
   privacyHorizontalPercent: number;
   privacyHorizontalOpacity: number;
+  // The faint pattern both covers carry ("none" for a plain cover)
+  privacyPattern: PrivacyPatternId;
   // Settings → Developer: lets DevTools be opened in a packaged build, while
   // the workspace is unlocked (devTools.ts)
   debugMode: boolean;
@@ -91,8 +94,8 @@ export interface StoreSchema {
   autoLockDisabled: boolean;
   // Wrong-password throttle (issue #111), stored so a relaunch doesn't reset it
   unlockThrottle: ThrottleState;
-  // Settings → Passcodes. Each passcode is encrypted by the OS (safeStorage,
-  // "enc:<base64>"); the label and username are plain. Only passcodes/ reads
+  // Settings → Passcodes. Each passcode is encrypted ("enc:<base64>", by
+  // passcodes/localCrypto.ts); the label and username are plain. Only passcodes/ reads
   // or writes it.
   passcodes: StoredPasscode[];
   // Cloud sync: this install's id in the account's session doc, generated on
@@ -103,10 +106,15 @@ export interface StoreSchema {
   // computer waits to sync before running automation (automationGate.ts).
   cloudAccountUid: string;
   // Signed in, the account's passcode key, so a restart doesn't ask for the
-  // account password again. Encrypted by the OS (safeStorage) and never
+  // account password again. Encrypted by passcodes/localCrypto.ts and never
   // synced; dropped on sign-out (passcodes/index.ts). The passcodes themselves
   // are never on disk while signed in.
   cloudPasscodeKey: { uid: string; key: string; keyring: CloudPasscodeKeyring } | null;
+  // macOS only: the key passcodes are encrypted with on this computer (base64,
+  // passcodes/localCrypto.ts), in place of the Keychain, which made the app ask
+  // for the login password after every update. "" until first needed. Never
+  // synced.
+  localPasscodeKey: string;
 }
 
 export const store = new Store<StoreSchema>({
@@ -127,6 +135,7 @@ export const store = new Store<StoreSchema>({
     privacyOpacity: 100,
     privacyHorizontalPercent: 0,
     privacyHorizontalOpacity: 100,
+    privacyPattern: DEFAULT_PRIVACY_PATTERN,
     debugMode: false,
     serviceZoom: {},
     messageListGroups: [],
@@ -145,6 +154,7 @@ export const store = new Store<StoreSchema>({
     cloudDeviceId: "",
     cloudAccountUid: "",
     cloudPasscodeKey: null,
+    localPasscodeKey: "",
   },
 });
 

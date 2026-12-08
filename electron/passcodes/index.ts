@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { clipboard, safeStorage, WebContents } from "electron";
+import { clipboard, WebContents } from "electron";
 import { store } from "../store";
 import type {
   CloudPasscodeKeyPayload,
@@ -11,9 +11,11 @@ import type {
 import { createPasscodeVault, typingSteps, type PasscodeVault } from "./vault";
 import { createCloudPasscodes } from "./cloudPasscodes";
 import { parseKey, sanitizeKeyring, sanitizeVault } from "./cloudCrypto";
+import { localCrypto } from "./localCrypto";
 
 // The saved-passcode vault. Signed out, passcodes are stored on this computer,
-// encrypted by the OS (safeStorage: DPAPI on Windows, the Keychain on macOS).
+// encrypted on this computer (localCrypto.ts: DPAPI on Windows, a key of the
+// app's own on macOS, so the Keychain never asks for the login password).
 // Signed in, they live in the account only, end to end encrypted
 // (cloudPasscodes.ts), and this computer's store holds none: any saved before
 // signing in move into the account once it's unlocked. The logic lives in
@@ -25,7 +27,7 @@ export type { PasscodeVault } from "./vault";
 const localVault = createPasscodeVault({
   read: () => store.get("passcodes"),
   write: (passcodes) => store.set("passcodes", passcodes),
-  crypto: safeStorage,
+  crypto: localCrypto,
   newId: randomUUID,
 });
 
@@ -41,7 +43,7 @@ const cloud = createCloudPasscodes({ onChange: () => notifyChanged(), newId: ran
 const accountUid = () => store.get("cloudAccountUid");
 const signedIn = () => accountUid() !== "";
 
-// The unwrapped account key is kept on this computer only encrypted by the OS,
+// The unwrapped account key is kept on this computer only encrypted (localCrypto),
 // so a restart doesn't ask for the account password again. It's dropped on
 // sign-out, and when it stops fitting the account's passcodes.
 let keyLoadedFor: string | null = null;
@@ -53,9 +55,13 @@ function loadSavedKey() {
   const saved = store.get("cloudPasscodeKey");
   if (!saved || saved.uid !== uid) return;
   try {
-    const key = parseKey(safeStorage.decryptString(Buffer.from(saved.key, "base64")));
+    const sealed = Buffer.from(saved.key, "base64");
+    const key = parseKey(localCrypto.decryptString(sealed));
     const keyring = sanitizeKeyring(saved.keyring);
-    if (key && keyring) cloud.setKey(key, keyring);
+    if (key && keyring && cloud.setKey(key, keyring)) {
+      // Kept through the Keychain before (macOS): move it to the app's key
+      if (localCrypto.isCurrent && !localCrypto.isCurrent(sealed)) saveKey(key, keyring);
+    }
   } catch {
     // Encrypted under another OS account: the password unlocks them again
     store.set("cloudPasscodeKey", null);
@@ -63,9 +69,9 @@ function loadSavedKey() {
 }
 
 function saveKey(key: Buffer, keyring: CloudPasscodeKeyring) {
-  if (!safeStorage.isEncryptionAvailable()) return;
+  if (!localCrypto.isEncryptionAvailable()) return;
   try {
-    const sealed = safeStorage.encryptString(key.toString("base64")).toString("base64");
+    const sealed = localCrypto.encryptString(key.toString("base64")).toString("base64");
     store.set("cloudPasscodeKey", { uid: accountUid(), key: sealed, keyring });
   } catch (error) {
     console.error("[passcodes] Couldn't keep the account key:", error);
