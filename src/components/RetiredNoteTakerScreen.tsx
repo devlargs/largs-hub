@@ -54,8 +54,8 @@ export default function RetiredNoteTakerScreen({ service, onRemove }: RetiredNot
           }}
         >
           Your notes are safe: they live in your own Notion database and nothing there has been
-          changed or deleted. Add “Todo” from the <strong>+</strong> button in the sidebar to start
-          using the new service.
+          changed or deleted. Add “Todo” from the <strong>Home</strong> button at the top of the
+          sidebar to start using the new service.
         </p>
         <button
           onClick={onRemove}
