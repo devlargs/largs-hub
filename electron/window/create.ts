@@ -1,4 +1,4 @@
-import { app, BrowserWindow, WebContentsView } from "electron";
+import { app, BrowserWindow, screen, WebContentsView } from "electron";
 import path from "path";
 import { store, StoreSchema } from "../store";
 import { automationGate } from "../automationRunner";
@@ -35,6 +35,7 @@ import {
 } from "../serviceViews";
 import { shortcutHints, windowState } from "./state";
 import { repositionLinkPreview } from "./linkPreview";
+import { fitWindowBounds } from "./windowPlacement";
 
 // Window bounds change on every resize/move tick; electron-store writes the
 // whole config file synchronously, so coalesce those writes behind a debounce.
@@ -45,7 +46,13 @@ const bounds = createDebouncedSaver<StoreSchema["windowBounds"]>({
 });
 
 export function createWindow() {
-  const saved = store.get("windowBounds");
+  // The saved spot may be on a monitor that's gone, or the size from a bigger
+  // screen (issue #203); a maximized window then maximizes where it lands.
+  const saved = fitWindowBounds(
+    store.get("windowBounds"),
+    screen.getAllDisplays().map((display) => display.workArea),
+    screen.getPrimaryDisplay().workArea,
+  );
 
   const mainWindow = new BrowserWindow({
     width: saved.width,
