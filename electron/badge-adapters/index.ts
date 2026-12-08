@@ -9,13 +9,25 @@ export type { BadgeAdapter } from "./types";
 // service, add a module here — nothing in main.ts needs to change.
 const adapters: BadgeAdapter[] = [gmailAdapter, whatsappAdapter, messengerAdapter];
 
-// "(N)" anywhere in the tab title — the shared convention across Gmail,
-// Messenger, Slack, and most web apps. Always tried before adapter logic.
-const TITLE_COUNT_RE = /\((\d+)\)/;
+// "(N)" at the start of the tab title ("(3) Inbox", "(12) Messenger"): the
+// shared convention across Messenger, Slack, Discord and most web apps. Only
+// the prefix counts, since a bracketed number elsewhere is usually something
+// else, like a year in a video title (issue #170). An adapter can add its own
+// title format (Gmail's "Inbox (3) - …"). Always tried before adapter logic.
+const TITLE_COUNT_RE = /^\s*\((\d+)\)/;
 
-export function parseTitleCount(title: string): number {
-  const match = title.match(TITLE_COUNT_RE);
-  return match ? parseInt(match[1], 10) : 0;
+function titlePatterns(adapter: BadgeAdapter | undefined): RegExp[] {
+  return adapter?.titleCountPattern
+    ? [TITLE_COUNT_RE, adapter.titleCountPattern]
+    : [TITLE_COUNT_RE];
+}
+
+export function parseTitleCount(title: string, adapter?: BadgeAdapter): number {
+  for (const re of titlePatterns(adapter)) {
+    const match = title.match(re);
+    if (match) return parseInt(match[1], 10);
+  }
+  return 0;
 }
 
 export function findBadgeAdapter(host: string): BadgeAdapter | undefined {
@@ -24,13 +36,17 @@ export function findBadgeAdapter(host: string): BadgeAdapter | undefined {
 
 // Builds the script the poller injects into a service page: title extraction
 // first (most reliable), then the adapter's targeted selectors, defaulting to
-// 0. Adapter fragments run in their own function scope and return null to
-// fall through.
+// 0. The title patterns are the ones parseTitleCount uses, embedded as regex
+// literals so the page and main can't drift apart. Adapter fragments run in
+// their own function scope and return null to fall through.
 export function buildPollScript(adapter: BadgeAdapter | undefined): string {
+  const patterns = titlePatterns(adapter).map(String).join(", ");
   return `
     (() => {
-      const titleMatch = document.title.match(/\\((\\d+)\\)/);
-      if (titleMatch) return parseInt(titleMatch[1], 10);
+      for (const re of [${patterns}]) {
+        const titleMatch = document.title.match(re);
+        if (titleMatch) return parseInt(titleMatch[1], 10);
+      }
       ${
         adapter?.pollScript
           ? `

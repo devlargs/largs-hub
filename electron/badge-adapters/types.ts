@@ -1,7 +1,7 @@
 import type { Session } from "electron";
 
 // A badge adapter encapsulates the service-specific parts of unread-count
-// extraction (issue #46). Title parsing — the "(N)" pattern shared by Gmail,
+// extraction (issue #46). Title parsing — the leading "(N)" pattern shared by Gmail,
 // Messenger, Slack, and most web apps — is NOT an adapter concern; it always
 // runs first (see buildPollScript in index.ts and the page-title-updated
 // listener in main.ts). Adapters only add what the title can't provide.
@@ -11,6 +11,13 @@ export interface BadgeAdapter {
 
   /** Whether this adapter handles the given service hostname (no "www."). */
   matches(host: string): boolean;
+
+  /**
+   * Optional extra title format for this service, tried after the shared
+   * leading "(N)". Capture group 1 must be the count. Keep it anchored and
+   * specific to the service's own title layout.
+   */
+  readonly titleCountPattern?: RegExp;
 
   /**
    * Optional JavaScript fragment injected into the page by the poller when the

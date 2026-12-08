@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **A year in a page title is no longer an unread count.** Only a number in brackets at the start of a service's page title, like "(3) Inbox", counts as unread now. A YouTube video called "Song (2019)" used to give the service a 99+ badge and add 2019 to the taskbar (Windows), Dock (macOS) and tray totals. Gmail's own "Inbox (3)" title still works when its server count isn't available. Applies on Windows and macOS.
 - **OpenSpec is set up for the project.** Contributors can now plan changes as spec updates with [OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`), with the project's stack, commands and rules written into its config. Nothing changes in the app on Windows or macOS.
 - **Baseline specs for what the app does today.** `openspec/specs/` now describes the app's current behaviour in 16 areas (services, sessions, badges, page tools, the floating player, hibernation, privacy, the workspace lock, passcodes, downloads, automation, accounts and sync, updates, the window, the tray and debug mode), so future changes can be planned against them. Nothing changes in the app on Windows or macOS.
 - **Only the app can reorder services, flip their toggles or change message lists.** Reordering services, muting, enabling or disabling a service, turning its notifications on or off, and adding, editing or removing saved message lists now refuse any request that doesn't come from the app's own page, as adding, editing and removing services already did. Nothing changes in how the app works on Windows or macOS.

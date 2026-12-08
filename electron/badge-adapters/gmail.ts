@@ -29,6 +29,10 @@ export const gmailAdapter: BadgeAdapter = {
   matches: (host) =>
     host === "mail.google.com" || host === "gmail.com" || host === "inbox.google.com",
 
+  // Gmail's title is "Inbox (3) - name@gmail.com - Gmail": the label, then the
+  // count, then " - ". Used when the feed is unavailable.
+  titleCountPattern: /^[^()]*\((\d+)\) - /,
+
   async fetchCount(session: Session): Promise<number | null> {
     for (const url of FEED_URLS) {
       try {

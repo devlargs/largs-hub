@@ -4,9 +4,25 @@ import { gmailAdapter } from "../electron/badge-adapters/gmail";
 import type { Session } from "electron";
 
 describe("parseTitleCount", () => {
-  it("reads the (N) convention from tab titles", () => {
+  it("reads the leading (N) convention from tab titles", () => {
     expect(parseTitleCount("(3) Inbox - Gmail")).toBe(3);
-    expect(parseTitleCount("Slack (12)")).toBe(12);
+    expect(parseTitleCount("(12) Messenger")).toBe(12);
+  });
+
+  // Issue #170: a bracketed number elsewhere in the title isn't a count.
+  it("ignores bracketed numbers that are not a leading count", () => {
+    expect(parseTitleCount("Song (2019) - YouTube")).toBe(0);
+    expect(parseTitleCount("Slack (12)")).toBe(0);
+    expect(parseTitleCount("Report (3) (draft)")).toBe(0);
+  });
+
+  it("reads Gmail's 'Inbox (N) - …' title only on Gmail", () => {
+    const gmail = findBadgeAdapter("mail.google.com");
+    expect(parseTitleCount("Inbox (3) - name@gmail.com - Gmail", gmail)).toBe(3);
+    expect(parseTitleCount("(2) Inbox - name@gmail.com - Gmail", gmail)).toBe(2);
+    expect(parseTitleCount("Inbox - name@gmail.com - Gmail", gmail)).toBe(0);
+    expect(parseTitleCount("Inbox (3) - name@gmail.com - Gmail")).toBe(0);
+    expect(parseTitleCount("Song (2019) - YouTube", findBadgeAdapter("youtube.com"))).toBe(0);
   });
 
   it("returns 0 when the title carries no count", () => {
@@ -34,6 +50,21 @@ describe("buildPollScript", () => {
   it("always includes title extraction", () => {
     const script = buildPollScript(undefined);
     expect(script).toContain("document.title.match");
+  });
+
+  it("reads only a leading count from the title in the page", () => {
+    const script = buildPollScript(undefined);
+    const run = (title: string) => new Function("document", `return (${script})`)({ title });
+    expect(run("(5) Inbox")).toBe(5);
+    expect(run("Song (2019) - YouTube")).toBe(0);
+    expect(run("Inbox (3) - name@gmail.com - Gmail")).toBe(0);
+  });
+
+  it("uses Gmail's title format in the Gmail page", () => {
+    const script = buildPollScript(findBadgeAdapter("mail.google.com"));
+    const run = (title: string) => new Function("document", `return (${script})`)({ title });
+    expect(run("Inbox (3) - name@gmail.com - Gmail")).toBe(3);
+    expect(run("Inbox - name@gmail.com - Gmail")).toBe(0);
   });
 
   it("embeds the adapter's selectors when present", () => {
