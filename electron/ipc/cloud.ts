@@ -1,4 +1,5 @@
 import { app, ipcMain, WebContentsView } from "electron";
+import fs from "fs";
 import os from "os";
 import { v4 as uuidv4 } from "uuid";
 import { store } from "../store";
@@ -29,6 +30,7 @@ import { applyCloudWorkspace, customIconExists } from "../cloudApply";
 import { exportSyncedIcons } from "../customIconSync";
 import { isWorkspaceLocked, setRemoteLock } from "./security";
 import { LAUNCHED_AT_LOGIN_ARG } from "./loginItem";
+import { isMacLoginLaunch, sessionStartedAt } from "../loginLaunch";
 
 // IPC: accounts and cloud sync. Firebase itself runs in the renderer
 // (src/lib/cloudSync.ts); main owns the workspace and the lock, so the
@@ -70,19 +72,41 @@ function deviceName(): string {
 }
 
 // Started by the OS at sign-in. Windows: the login item carries an argument
-// (loginItem.ts). macOS: Electron's wasOpenedAtLogin, which macOS 13+ (where
-// login items go through SMAppService) may not report, so a launch there can
-// read as a normal one; the cost is only that it takes the session back.
-function wasLaunchedAtLogin(): boolean {
+// (loginItem.ts). macOS: the system's wasOpenedAtLogin, or, since macOS 13+
+// may not report it, a start just after the session began with Launch at
+// startup on (loginLaunch.ts).
+function detectLaunchedAtLogin(): boolean {
   if (process.platform === "win32") return process.argv.includes(LAUNCHED_AT_LOGIN_ARG);
-  if (process.platform === "darwin") {
-    try {
-      return app.getLoginItemSettings().wasOpenedAtLogin === true;
-    } catch {
-      return false;
-    }
+  if (process.platform !== "darwin") return false;
+  let reportedAtLogin = false;
+  try {
+    reportedAtLogin = app.getLoginItemSettings().wasOpenedAtLogin === true;
+  } catch {
+    // Treated as not reported
   }
-  return false;
+  let consoleOwnedAt: number | null = null;
+  try {
+    // loginwindow hands /dev/console to the user at login, which sets its ctime
+    consoleOwnedAt = fs.statSync("/dev/console").ctimeMs;
+  } catch {
+    // Unknown: boot time alone
+  }
+  const now = Date.now();
+  return isMacLoginLaunch({
+    reportedAtLogin,
+    launchAtStartup: store.get("launchAtStartup") === true,
+    sessionStartedAt: sessionStartedAt({ bootedAt: now - os.uptime() * 1000, consoleOwnedAt }),
+    appStartedAt: now - process.uptime() * 1000,
+  });
+}
+
+// Decided once, on the first ask (after the app is ready, so macOS has said how
+// it was opened): later, switching between Mac users hands the console over
+// again, which mustn't make a long-running app look just started
+let launchedAtLogin: boolean | null = null;
+function wasLaunchedAtLogin(): boolean {
+  launchedAtLogin ??= detectLaunchedAtLogin();
+  return launchedAtLogin;
 }
 
 function exportWorkspace(): CloudWorkspaceExport {

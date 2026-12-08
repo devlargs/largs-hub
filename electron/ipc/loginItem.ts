@@ -4,7 +4,8 @@ import { app } from "electron";
 // argument, so cloud sync can tell a launch at sign-in from one the user made
 // (ipc/cloud.ts): a computer that starts Largs Hub at sign-in mustn't take the
 // account's session from the one actually in use. macOS login items take no
-// arguments (args is Windows-only in Electron), so there it's just the flag.
+// arguments (args is Windows-only in Electron), so there it's just the flag,
+// and the launch is recognised by its timing instead (loginLaunch.ts).
 
 export const LAUNCHED_AT_LOGIN_ARG = "--launched-at-login";
 
