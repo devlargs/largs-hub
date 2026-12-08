@@ -9,6 +9,7 @@ import { APP_ENTRY_URL, guardUiView } from "../uiViewGuard";
 import { handleDevToolsShortcut } from "../devTools";
 import { attachSecurityWindowEvents } from "../ipc/security";
 import { createDebouncedSaver } from "../debouncedSave";
+import { bindDownloadToastVisibility } from "./downloadToastVisibility";
 import {
   repositionDownloadToasts,
   closeAllDownloadToasts,
@@ -121,10 +122,9 @@ export function createWindow() {
     shortcutHints.reset();
   });
 
-  mainWindow.on("minimize", () => setDownloadToastsVisible(false));
-  mainWindow.on("restore", () => {
-    repositionDownloadToasts();
-    setDownloadToastsVisible(true);
+  bindDownloadToastVisibility(mainWindow, (visible) => {
+    if (visible) repositionDownloadToasts();
+    setDownloadToastsVisible(visible);
   });
 
   attachTrayBehaviour(mainWindow);
