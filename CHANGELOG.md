@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Launching Largs Hub again now brings back the open window.** Starting the app from the Start menu, a desktop shortcut or a login item while it was already running opened a second, separate copy with its own window and tray icon, sharing the same settings, logins and scheduled automations. Now only one copy runs: launching it again shows the existing window (restoring it if it was minimized or hidden to the tray) and the second launch closes. On macOS, where Finder and the Dock already reuse the running app, this also covers `open -n`, and opens a window if you had closed it. Applies on Windows and macOS.
 - **Turning security controls off now removes the master password.** Switching **Add Security Controls** off asked for the password but kept it, so switching it back on brought the old password back without asking and there was no way to have none again. Turning it off now removes the password from this computer and, when you're signed in, from your account, so your other computers drop it too; turning it on again asks for a new one, like the first time. A password kept this way by an earlier version is removed when the app starts. Applies on Windows and macOS.
 
 ## [0.1.124] (2026-12-08)
