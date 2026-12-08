@@ -4,7 +4,7 @@ import { store } from "../store";
 import { refreshPrivacyOverlays } from "../serviceViews";
 import { syncTray } from "../tray";
 import { isFromApp } from "../appOrigin";
-import { applyLoginItem } from "./loginItem";
+import { applyLoginItem, readLoginItem } from "./loginItem";
 import { refreshDevTools } from "../devTools";
 import { sanitizePrivacyPattern, type PrivacyPatternId } from "../shared/privacyPatterns";
 import {
@@ -27,7 +27,8 @@ export function registerSettingsIpc(deps: SettingsIpcDeps) {
     return {
       downloadFolder: store.get("downloadFolder"),
       wakeServicesAutomatically: store.get("wakeServicesAutomatically"),
-      launchAtStartup: store.get("launchAtStartup"),
+      // What the OS will really do at sign-in, not the last value saved (#193)
+      launchAtStartup: readLoginItem(store.get("launchAtStartup")),
       openFolderOnFinish: store.get("openFolderOnFinish"),
       openFileOnFinish: store.get("openFileOnFinish"),
       downloadAlertOnFinish: store.get("downloadAlertOnFinish"),
@@ -54,8 +55,10 @@ export function registerSettingsIpc(deps: SettingsIpcDeps) {
     } else if (key === "wakeServicesAutomatically" && typeof value === "boolean") {
       store.set("wakeServicesAutomatically", value);
     } else if (key === "launchAtStartup" && typeof value === "boolean") {
-      store.set("launchAtStartup", value);
+      // Store (and sync) what the OS ended up with, so a registration that
+      // didn't take shows as off (#193)
       applyLoginItem(value);
+      store.set("launchAtStartup", readLoginItem(value));
     } else if (key === "openFolderOnFinish" && typeof value === "boolean") {
       store.set("openFolderOnFinish", value);
     } else if (key === "openFileOnFinish" && typeof value === "boolean") {

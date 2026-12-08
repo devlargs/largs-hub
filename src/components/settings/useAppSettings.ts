@@ -54,7 +54,10 @@ export function useAppSettings(): AppSettingsApi {
   const save = useCallback(
     async <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
       await window.electronAPI.updateSetting(key, value);
-      preview(key, value);
+      // The login item is the OS's: show what it ended up as, which can
+      // differ from what was asked for (#193)
+      if (key === "launchAtStartup") setSettings(await window.electronAPI.getSettings());
+      else preview(key, value);
     },
     [preview],
   );

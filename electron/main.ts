@@ -159,7 +159,7 @@ function startLifecycle() {
   app.whenReady().then(() => {
     installAppMenu(); // no DevTools or reload in packaged builds (issue #111)
     // Windows: give an existing login item the launched-at-login argument
-    refreshLoginItem(store.get("launchAtStartup"));
+    refreshLoginItem();
     // Serves uploaded service icons to the UI view.
     //
     // Registered on the *default* session rather than app-wide (issue #67).
