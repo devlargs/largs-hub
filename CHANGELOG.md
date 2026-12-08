@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.119] (2026-12-08)
 - **A failed update check no longer says "Up to date".** When the check can't reach GitHub (no connection, a GitHub error or its rate limit), Settings → Updates and the lock screen now read "Unable to check for updates" instead of telling you you're current. A failed download or install (a lost connection, a checksum mismatch) now reads "Update failed to download or install" instead of blaming the check. Applies on Windows and macOS.
 - **Changing the address of the service on screen reloads it there.** Saving a new URL for the service you're looking at used to leave the content area blank until you clicked the service again. It now reloads at the new address and stays on screen. Applies on Windows and macOS.
 - **Locking the workspace closes an open link preview.** A **View Link** preview used to stay on screen, and usable, on top of the lock screen when the workspace locked (lock button, computer lock, the minimized timer, or the account being used on another computer). Locking now closes it, as it already closes the floating YouTube player. Applies on Windows and macOS.
