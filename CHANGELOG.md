@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **"Open file on finish" now opens files saved from the right-click menu.** With **Open file on finish** on, a file saved with **Save Image**, **Download File** or (on Reddit) **Download Video** was shown in its folder instead of opened, even a PNG, PDF or MP4, because only downloads clicked on the page counted as ones you started. Downloads from these menu items now count too, so a safe type opens when it finishes; programs, archives and other types are still shown in their folder. Applies on Windows and macOS.
 - **Services synced from another computer now start signed in to Google.** A service added here starts signed in to the Google account you last signed in with on this computer, but one that arrived from another computer through your Largs Hub account started signed out, and only picked up the login after its page reached Google's sign-in page (with a reload), or never if the page just showed a signed-out state. A synced service now gets the same Google login as one added here before it first loads. Applies on Windows and macOS.
 
 ## [0.1.125] (2026-12-08)

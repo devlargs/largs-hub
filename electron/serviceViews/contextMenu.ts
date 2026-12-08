@@ -6,6 +6,7 @@ import { getServiceZoom, openFindBarFor, stepServiceZoom } from "./findZoom";
 import { redditVideoMenuItems, wantsRedditVideoProbe } from "./redditVideoMenu";
 import { passcodeMenuItems } from "./passcodeMenu";
 import { copyablePageLink } from "./pageLink";
+import { startMenuDownload } from "./menuDownload";
 
 // The native right-click menu for a service view. HTML menus can't render
 // above a WebContentsView, so this is built in main (see CLAUDE.md).
@@ -84,7 +85,7 @@ async function showContextMenu(
       },
       {
         label: "Save Image",
-        click: () => view.webContents.downloadURL(params.srcURL),
+        click: () => startMenuDownload(view.webContents, params.srcURL),
       },
     );
   }
@@ -104,7 +105,7 @@ async function showContextMenu(
     });
     menuItems.push({
       label: "Download File",
-      click: () => view.webContents.downloadURL(params.linkURL),
+      click: () => startMenuDownload(view.webContents, params.linkURL),
     });
   }
 

@@ -1,6 +1,7 @@
 import type { ContextMenuParams, MenuItemConstructorOptions, WebContents } from "electron";
 import { asRedditVideoProbe, isRedditPage, pickRedditVideoUrl } from "../redditVideoUrl";
 import { buildRedditVideoProbeScript } from "./scripts";
+import { startMenuDownload } from "./menuDownload";
 
 // How long the right-click menu may wait on the page to say what video is
 // under the cursor. A page that's busy past this just gets no video item.
@@ -36,5 +37,5 @@ export async function redditVideoMenuItems(
   if (!probe) return [];
   const url = pickRedditVideoUrl(probe);
   if (!url) return [{ label: "Download Video (not available)", enabled: false }];
-  return [{ label: "Download Video", click: () => wc.downloadURL(url) }];
+  return [{ label: "Download Video", click: () => startMenuDownload(wc, url) }];
 }

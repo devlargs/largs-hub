@@ -1,10 +1,11 @@
 import { BrowserWindow, WebContentsView, shell } from "electron";
 import path from "path";
-import { isSafeToAutoOpen } from "./autoOpenPolicy";
 import { type DownloadSource, formatDownloadLog } from "./downloadDiagnostics";
 // Straight from the module, not the serviceViews barrel: the barrel pulls in
 // create.ts, which imports this file.
 import { noteViewDownload } from "./serviceViews/loadRecovery";
+import { takeMenuDownload } from "./serviceViews/menuDownload";
+import { shouldAutoOpen } from "./menuDownloads";
 import { store } from "./store";
 import { savedFileName, uniqueSavePath } from "./uniqueFilename";
 import {
@@ -81,6 +82,8 @@ export function hookDownloadSession(view: WebContentsView, partition: string) {
     // this, showing the service again would reload that URL and download the
     // file again.
     noteViewDownload(contents);
+    // Read now: the ledger entry is matched against the start of the chain.
+    const menuStarted = takeMenuDownload(contents.id, item.getURLChain());
     activeDownloads.set(partition, (activeDownloads.get(partition) ?? 0) + 1);
     noteDownloadStarted();
     item.once("done", () => {
@@ -104,11 +107,16 @@ export function hookDownloadSession(view: WebContentsView, partition: string) {
       const openFolder = store.get("openFolderOnFinish");
       if (openFolder) shell.showItemInFolder(savePath);
       if (store.get("openFileOnFinish")) {
-        // Only a file the user clicked to download, of a type that can't run
-        // code, is opened. Anything else is shown in its folder instead, so the
-        // user decides whether to open it (issue #120).
-        const safe =
-          item.hasUserGesture() && isSafeToAutoOpen(path.basename(savePath), process.platform);
+        // Only a file the user started (a click on the page, or a right-click
+        // menu download, issue #197), of a type that can't run code, is opened.
+        // Anything else is shown in its folder instead, so the user decides
+        // whether to open it (issue #120).
+        const safe = shouldAutoOpen({
+          userGesture: item.hasUserGesture(),
+          menuStarted,
+          fileName: path.basename(savePath),
+          platform: process.platform,
+        });
         if (safe) void shell.openPath(savePath);
         else if (!openFolder) shell.showItemInFolder(savePath);
       }
