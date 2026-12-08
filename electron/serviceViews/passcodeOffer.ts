@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { Menu, type WebContentsView } from "electron";
+import { Menu, webFrameMain, type WebContentsView, type WebFrameMain } from "electron";
 import { store } from "../store";
 import { passcodeVault, typeInto } from "../passcodes";
 import { fillSavedPasscode } from "./passcodeFill";
@@ -7,6 +7,7 @@ import { servicesOnSameSite } from "./passcodeSites";
 import { getDeps, viewState } from "./state";
 import {
   PASSCODE_OFFER_WORLD_ID,
+  buildPasscodeOfferFrameScript,
   buildPasscodeOfferScript,
   offerMenuPosition,
   parseLoginFieldFocus,
@@ -19,7 +20,10 @@ import {
 // on the same site (a renamed or duplicated one, passcodeSites.ts). The page
 // script and the rules live in passcodeOfferScript.ts. Nothing is decrypted until an item is
 // clicked, and nothing is offered while the workspace is locked, the window is
-// in the background or this service isn't the one on screen.
+// in the background or this service isn't the one on screen. A field inside an
+// iframe is passed up to the top frame's script (issue #200).
+const FRAME_SCRIPT = buildPasscodeOfferFrameScript();
+
 export function attachPasscodeOffer(view: WebContentsView, serviceId: string) {
   const contents = view.webContents;
   // A fresh token per page load, so a page can't reuse one it once saw
@@ -35,6 +39,21 @@ export function attachPasscodeOffer(view: WebContentsView, serviceId: string) {
         { code: buildPasscodeOfferScript(token) },
       ])
       .catch(() => {});
+    // Frames that were ready before the top page (the script guards repeats)
+    for (const frame of contents.mainFrame.framesInSubtree) injectIntoFrame(frame);
+  });
+
+  // Every subframe, same-origin or not, at any depth, once its page is ready.
+  // Electron has no isolated world per frame, so this script runs in the
+  // frame page's world and holds no token (see passcodeOfferScript.ts).
+  contents.on("frame-created", (_event, { frame }) => {
+    frame?.on("dom-ready", () => injectIntoFrame(frame));
+  });
+  // A backstop for a frame whose dom-ready was missed (e.g. it swapped process)
+  contents.on("did-frame-finish-load", (_event, isMainFrame, processId, routingId) => {
+    if (isMainFrame) return;
+    const frame = webFrameMain.fromId(processId, routingId);
+    if (frame) injectIntoFrame(frame);
   });
 
   contents.on("console-message", (details) => {
@@ -59,6 +78,15 @@ export function attachPasscodeOffer(view: WebContentsView, serviceId: string) {
     const { x, y } = offerMenuPosition(focus, view.getBounds(), contents.getZoomFactor());
     Menu.buildFromTemplate(template).popup({ window: mainWindow, x, y });
   });
+}
+
+function injectIntoFrame(frame: WebFrameMain) {
+  try {
+    if (frame.isDestroyed() || !frame.parent) return;
+    frame.executeJavaScript(FRAME_SCRIPT).catch(() => {});
+  } catch {
+    // The frame went away between the event and the call
+  }
 }
 
 function canOffer(view: WebContentsView, serviceId: string): boolean {

@@ -80,6 +80,11 @@ When the user clicks into a password field, or a username-like field next to a p
 - **WHEN** the user clicks into the password field of a sign-in page in a service that has passcodes saved for it
 - **THEN** a menu opens under the field listing those passcodes
 
+#### Scenario: Sign-in form inside an embedded frame
+
+- **WHEN** the user clicks into the password or username field of a sign-in form that sits inside an embedded frame, including one from another website or nested inside another frame
+- **THEN** the same menu opens right under that field
+
 #### Scenario: Renamed copy of the same site
 
 - **WHEN** a passcode is saved for one service and the user signs in on another service pointing at the same website

@@ -4,15 +4,27 @@ import type { Passcode } from "../shared/types";
 // it is unit-tested (test/passcodeOffer.test.ts).
 //
 // Service views have no preload, so the page can't call main directly. The
-// script runs in an isolated world (the page can't see its variables or its
-// console) and reports a focused login field with a console.debug line that
-// starts with a per-load random token. Main listens for that line. A page that
-// forged one could at most pop the menu: it lists names, and a passcode is only
-// decrypted and typed when you click an item.
+// top frame's script runs in an isolated world (the page can't see its
+// variables or its console) and reports a focused login field with a
+// console.debug line that starts with a per-load random token. Main listens for
+// that line.
+//
+// A sign-in form inside an iframe (issue #200) gets the frame script instead.
+// Electron can only run it in the frame page's own world, so it holds no token:
+// it posts the field up to its parent window, and every frame on the way (and
+// the top one) takes such a report only from one of its own <iframe>/<frame>
+// elements, adds that element's position and passes it on, so the top frame
+// reports where the field is in the whole page. A page or frame that forged a
+// report (or a token line) could at most pop the menu: it lists names, and a
+// passcode is only decrypted and typed when you click an item, into the field
+// that has focus, as the right-click "Fill passcode" already allows anywhere.
 
 // A world id of our own, clear of Electron's (0 is the page's, 999 is the
 // preload's) and of the other scripts in this app, which run in the page's world.
 export const PASSCODE_OFFER_WORLD_ID = 1207;
+
+// The key a frame's postMessage report carries
+const FRAME_REPORT_KEY = "__largsPasscodeField";
 
 export type LoginFieldKind = "password" | "username";
 
@@ -24,16 +36,19 @@ export interface LoginFieldFocus {
 }
 
 /**
- * The isolated-world script. It reports each login field once per page load:
- * a field focused again (after the menu closes, or when the window regains
- * focus) doesn't reopen the menu.
+ * Watches this document for login fields and relays the ones child frames
+ * report, handing each to `report(kind, x, y)` (x/y from this frame's
+ * viewport). Each field is reported once per page load: a field focused again
+ * (after the menu closes, or when the window regains focus) doesn't reopen
+ * the menu.
  */
-export function buildPasscodeOfferScript(token: string): string {
+function loginFieldWatcher(report: string): string {
   return `
 (() => {
   if (window.__largsPasscodeOffer) return;
   window.__largsPasscodeOffer = true;
-  const TOKEN = ${JSON.stringify(token)};
+  const KEY = ${JSON.stringify(FRAME_REPORT_KEY)};
+  const report = ${report};
   const offered = new WeakSet();
   const USERNAME_HINT = /user|email|e-mail|login|phone|mobile|account/i;
   const usable = (el) =>
@@ -59,12 +74,51 @@ export function buildPasscodeOfferScript(token: string): string {
       if (!kind || offered.has(el)) return;
       offered.add(el);
       const rect = el.getBoundingClientRect();
-      console.debug(TOKEN + JSON.stringify({ kind, x: rect.left, y: rect.bottom }));
+      report(kind, rect.left, rect.bottom);
     },
     true,
   );
+  const coordinate = (value) =>
+    typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 100000;
+  // Where a frame element's page starts in this frame's viewport: past its
+  // border and padding
+  const frameOffset = (frame) => {
+    const rect = frame.getBoundingClientRect();
+    const style = getComputedStyle(frame);
+    return {
+      x: rect.left + frame.clientLeft + (parseFloat(style.paddingLeft) || 0),
+      y: rect.top + frame.clientTop + (parseFloat(style.paddingTop) || 0),
+    };
+  };
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || typeof data !== "object" || data[KEY] !== 1) return;
+    const { kind, x, y } = data;
+    if ((kind !== "password" && kind !== "username") || !coordinate(x) || !coordinate(y)) return;
+    // Only from a frame of this document: not this window, not a stranger
+    const frame = Array.from(document.querySelectorAll("iframe, frame")).find(
+      (el) => el.contentWindow === event.source,
+    );
+    if (!frame) return;
+    const offset = frameOffset(frame);
+    report(kind, x + offset.x, y + offset.y);
+  });
 })();
 `;
+}
+
+/** The top frame's isolated-world script: reports with the token. */
+export function buildPasscodeOfferScript(token: string): string {
+  return loginFieldWatcher(
+    `(kind, x, y) => console.debug(${JSON.stringify(token)} + JSON.stringify({ kind, x, y }))`,
+  );
+}
+
+/** The script for every subframe: passes each field up to its parent. */
+export function buildPasscodeOfferFrameScript(): string {
+  return loginFieldWatcher(
+    `(kind, x, y) => { if (window.parent !== window) window.parent.postMessage({ [KEY]: 1, kind, x, y }, "*"); }`,
+  );
 }
 
 const isCoordinate = (value: unknown): value is number =>
