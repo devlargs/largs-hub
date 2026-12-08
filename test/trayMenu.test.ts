@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  trayAttachesContextMenu,
+  trayClickAction,
   trayServiceEntries,
   trayServiceLabel,
   trayTooltip,
@@ -90,5 +92,32 @@ describe("windowMinimizeAction", () => {
     expect(windowMinimizeAction(false, true)).toBe("quit");
     expect(windowMinimizeAction(true, true)).toBe("hide");
     expect(windowMinimizeAction(true, false)).toBe("quit");
+  });
+});
+
+describe("trayAttachesContextMenu", () => {
+  it("attaches the menu on Windows and Linux, so right click opens it natively", () => {
+    expect(trayAttachesContextMenu("win32")).toBe(true);
+    expect(trayAttachesContextMenu("linux")).toBe(true);
+  });
+
+  it("doesn't attach it on macOS, where an attached menu swallows the left click (#194)", () => {
+    expect(trayAttachesContextMenu("darwin")).toBe(false);
+  });
+});
+
+describe("trayClickAction", () => {
+  it("shows the window on a plain left click on every platform", () => {
+    expect(trayClickAction("win32", false)).toBe("show");
+    expect(trayClickAction("darwin", false)).toBe("show");
+    expect(trayClickAction("linux", false)).toBe("show");
+  });
+
+  it("opens the menu on a Ctrl-click on macOS", () => {
+    expect(trayClickAction("darwin", true)).toBe("menu");
+  });
+
+  it("still shows the window on a Ctrl-click on Windows", () => {
+    expect(trayClickAction("win32", true)).toBe("show");
   });
 });

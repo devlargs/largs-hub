@@ -2,10 +2,16 @@ import { Tray, Menu, nativeImage, app, BrowserWindow } from "electron";
 import path from "path";
 import { store } from "./store";
 import { renderBadgePng } from "./badgeImage";
-import { trayServiceEntries, trayServiceLabel, trayTooltip } from "./trayMenu";
+import {
+  trayAttachesContextMenu,
+  trayClickAction,
+  trayServiceEntries,
+  trayServiceLabel,
+  trayTooltip,
+} from "./trayMenu";
 
 // The tray icon: an unread badge, a menu that jumps straight to a service, and
-// left-click to restore the window (issue #90).
+// left-click to restore the window (issue #90) on Windows and macOS (#194).
 //
 // The tray only exists while "close to tray" or "minimize to tray" is on. With
 // both off nothing is created, so the app behaves exactly as it did before.
@@ -113,7 +119,15 @@ export function syncTray() {
   }
   try {
     tray = new Tray(baseIcon());
-    tray.on("click", showMainWindow);
+    // macOS has no attached menu (see trayAttachesContextMenu), so the menu is
+    // built when it opens and always carries the current counts.
+    tray.on("click", (event) => {
+      if (trayClickAction(process.platform, event.ctrlKey === true) === "menu") popUpMenu();
+      else showMainWindow();
+    });
+    tray.on("right-click", () => {
+      if (!trayAttachesContextMenu(process.platform)) popUpMenu();
+    });
     refreshTray();
   } catch (err) {
     // A tray can fail to create on a system with no notification area; the
@@ -123,13 +137,18 @@ export function syncTray() {
   }
 }
 
+function popUpMenu() {
+  if (!tray || tray.isDestroyed()) return;
+  tray.popUpContextMenu(buildMenu());
+}
+
 /** Re-render the tooltip, badge and menu after a count or service change. */
 export function refreshTray() {
   if (!tray || tray.isDestroyed()) return;
   const counts = deps?.getNotificationCounts() ?? {};
   const total = Object.values(counts).reduce((sum, n) => sum + Math.max(0, n), 0);
   tray.setToolTip(trayTooltip(total));
-  tray.setContextMenu(buildMenu());
+  if (trayAttachesContextMenu(process.platform)) tray.setContextMenu(buildMenu());
   if (total > 0) {
     const badge = badgeIcon(total);
     if (!badge.isEmpty()) tray.setImage(badge);

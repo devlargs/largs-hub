@@ -60,3 +60,23 @@ export function windowMinimizeAction(
 ): WindowCloseAction {
   return minimizeToTray && trayAvailable ? "hide" : "quit";
 }
+
+/**
+ * Whether the tray menu is attached with `setContextMenu`.
+ *
+ * On macOS, Electron pops an attached menu up on a plain left click of the
+ * menu-bar icon and never emits `click`, so the window couldn't be brought back
+ * with one click as on Windows (issue #194). There the menu is opened on demand
+ * from `right-click` instead. Windows (and Linux) keep the attached menu, which
+ * opens on right click natively while left click fires `click`.
+ */
+export function trayAttachesContextMenu(platform: NodeJS.Platform): boolean {
+  return platform !== "darwin";
+}
+
+export type TrayClickAction = "show" | "menu";
+
+/** A left click shows the window; a Ctrl-click on macOS is a right click, so it opens the menu. */
+export function trayClickAction(platform: NodeJS.Platform, ctrlKey: boolean): TrayClickAction {
+  return platform === "darwin" && ctrlKey ? "menu" : "show";
+}
