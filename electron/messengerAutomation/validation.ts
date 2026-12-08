@@ -1,5 +1,6 @@
 import type { TaskSpec } from "../shared/types";
 import { MAX_MESSAGE_LENGTH, MAX_GROUP_MESSAGES } from "../messageLists";
+import { MAX_EMOJI_LENGTH } from "../shared/automationTask";
 
 // Pure validation for task specs and auto-stop durations, unit-testable
 // without an Electron runtime.
@@ -52,7 +53,11 @@ export function validateSpec(spec: TaskSpec): string | null {
       return null;
     }
     case "sendEmoji":
-      if (typeof spec.emoji !== "string" || spec.emoji.length === 0 || spec.emoji.length > 100) {
+      if (
+        typeof spec.emoji !== "string" ||
+        spec.emoji.length === 0 ||
+        spec.emoji.length > MAX_EMOJI_LENGTH
+      ) {
         return "Emoji is required";
       }
       if (!validSeconds(spec.fromSec) || !validSeconds(spec.toSec)) {

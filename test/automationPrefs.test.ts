@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sanitizeAutomationPrefs, sanitizeStoredPrefs } from "../electron/automationPrefs";
+import { validateSpec } from "../electron/messengerAutomation/validation";
+import { MAX_EMOJI_LENGTH } from "../electron/shared/automationTask";
 import { DEFAULT_FORM, formFromPrefs, prefsFromForm } from "../src/lib/automationForm";
 import type { MessageListGroup } from "../electron/shared/types";
 
@@ -40,6 +42,21 @@ describe("sanitizeAutomationPrefs", () => {
         autoStopMinutes: "1e9",
       }),
     ).toEqual({ toSec: "12" });
+  });
+
+  it("keeps an emoji up to the burst's 100-character limit (#202)", () => {
+    const family = "👨‍👩‍👧‍👦"; // 11 UTF-16 code units
+    const three = family.repeat(3);
+    expect(sanitizeAutomationPrefs({ emoji: three })).toEqual({ emoji: three });
+    const hundred = "x".repeat(MAX_EMOJI_LENGTH);
+    expect(sanitizeAutomationPrefs({ emoji: hundred })).toEqual({ emoji: hundred });
+    expect(sanitizeAutomationPrefs({ emoji: `${hundred}x` })).toEqual({});
+  });
+
+  it("shares the emoji limit with burst validation", () => {
+    const spec = { type: "sendEmoji", emoji: "x", fromSec: 1, toSec: 2, maxLength: 1 } as const;
+    expect(validateSpec({ ...spec, emoji: "x".repeat(MAX_EMOJI_LENGTH) })).toBeNull();
+    expect(validateSpec({ ...spec, emoji: "x".repeat(MAX_EMOJI_LENGTH + 1) })).not.toBeNull();
   });
 
   it("never keeps a message", () => {

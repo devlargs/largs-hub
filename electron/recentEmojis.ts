@@ -1,11 +1,11 @@
+import { MAX_EMOJI_LENGTH } from "./shared/automationTask";
+
 // The emojis most recently used to start an emoji burst, newest first.
 //
 // Pure module so it can be unit-tested without an Electron runtime; the store
 // read/write lives in messengerAutomation.ts.
 
 export const MAX_RECENT_EMOJIS = 16;
-// Same ceiling validateSpec applies to the emoji field.
-const MAX_EMOJI_LENGTH = 100;
 
 export function sanitizeRecentEmojis(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];

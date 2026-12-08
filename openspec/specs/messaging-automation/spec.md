@@ -430,12 +430,17 @@ The app SHALL store tasks and armed auto-stops as they change and restore them w
 
 ### Requirement: Remembered panel settings per account
 
-The app SHALL remember, separately for each service and across restarts, the panel's last tab, time, minimum and maximum seconds, emoji (up to 32 characters), max repeat, wait-to-ring seconds, chosen list and auto-stop minutes, saving shortly after each change and when the panel closes, and SHALL reopen the panel with them. The message text SHALL never be remembered, and a remembered list that was deleted SHALL leave no list chosen.
+The app SHALL remember, separately for each service and across restarts, the panel's last tab, time, minimum and maximum seconds, emoji (up to 100 characters, the same limit an emoji burst accepts), max repeat, wait-to-ring seconds, chosen list and auto-stop minutes, saving shortly after each change and when the panel closes, and SHALL reopen the panel with them. The message text SHALL never be remembered, and a remembered list that was deleted SHALL leave no list chosen.
 
 #### Scenario: Reopening the panel
 
 - **WHEN** the user sets the Interval tab to 10–20 seconds, closes the panel and later reopens it on the same service
 - **THEN** the panel opens on the Interval tab with 10 and 20 seconds, and an empty message field
+
+#### Scenario: Long emoji is remembered
+
+- **WHEN** the user enters an emoji of 33 to 100 characters (for example three family emojis) on the Emoji tab, closes the panel and reopens it on the same service
+- **THEN** the emoji field shows that emoji, not ❤️
 
 #### Scenario: No remembered settings
 

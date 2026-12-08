@@ -12,3 +12,6 @@ import type { AutomationTask } from "./types";
 export function isDormantTask(task: Pick<AutomationTask, "spec" | "nextFireAt">): boolean {
   return task.spec.type === "sendChat" && task.nextFireAt === null;
 }
+
+/** Longest emoji an emoji burst accepts, and so the longest one remembered (#202). */
+export const MAX_EMOJI_LENGTH = 100;

@@ -1,4 +1,5 @@
 import type { AutomationPrefs, TaskSpec } from "./shared/types";
+import { MAX_EMOJI_LENGTH } from "./shared/automationTask";
 
 // Checks the Messenger automation panel's saved settings (AutomationPrefs)
 // before they're stored or handed back. Only the shape is checked here; the
@@ -17,7 +18,6 @@ const TASK_TYPES: readonly TaskSpec["type"][] = [
 // A number the way an <input type="number"> holds it: digits only, short
 const NUMBER_FIELD = /^\d{1,6}$/;
 const TIME_FIELD = /^([01]\d|2[0-3]):[0-5]\d$/;
-const MAX_EMOJI_LENGTH = 32;
 const MAX_ID_LENGTH = 128;
 
 const NUMBER_KEYS = ["fromSec", "toSec", "maxLength", "ringSeconds", "autoStopMinutes"] as const;
