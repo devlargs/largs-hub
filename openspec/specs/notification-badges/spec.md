@@ -136,7 +136,7 @@ A higher count SHALL be shown at once. A lower count read from a page SHALL only
 
 ### Requirement: Which services are counted
 
-The app SHALL count a service only while it is enabled, its Notifications switch is on, and it is not hidden. A service that is disabled, removed or hidden SHALL have its count dropped immediately from the sidebar, the tray and the taskbar/Dock total. A service whose Notifications switch is off SHALL report 0 from its next readings.
+The app SHALL count a service only while it is enabled, its Notifications switch is on, and it is not hidden. A service that is disabled, removed or hidden, or whose Notifications switch is turned off, SHALL have its count dropped immediately from the sidebar, the tray and the taskbar/Dock total, whether or not its view is loaded. A service whose Notifications switch is off SHALL report 0 from its next readings.
 
 #### Scenario: Disabling a service
 
@@ -150,8 +150,13 @@ The app SHALL count a service only while it is enabled, its Notifications switch
 
 #### Scenario: Notifications switched off
 
-- **WHEN** the user turns a running service's Notifications switch off
-- **THEN** the sidebar stops showing its badge and its count falls to 0 once the next readings confirm it
+- **WHEN** the user turns a service's Notifications switch off while it shows 4 unread
+- **THEN** the sidebar stops showing its badge and the taskbar/Dock and tray totals drop by 4 immediately
+
+#### Scenario: Notifications switched off on a hibernated service
+
+- **WHEN** a hibernated service still counted with 4 unread has its Notifications switch turned off
+- **THEN** the taskbar/Dock and tray totals drop by 4 without the service being reopened
 
 ### Requirement: Sidebar unread badge
 

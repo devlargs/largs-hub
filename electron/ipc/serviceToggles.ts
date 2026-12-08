@@ -83,9 +83,18 @@ export function toggleMute(serviceId: string): Service[] | null {
   return updated;
 }
 
+// Notifications off stops the count showing (showsUnreadBadge), but the flag
+// is otherwise only read when a new count is reported, and a hibernated view
+// never reports one. Drop the stored count now so the tray and the taskbar /
+// Dock total lose it too, as hiding does (issue #185). Turning it back on
+// needs nothing: the next reading reports the count again.
 export function toggleNotifications(serviceId: string): Service[] | null {
-  // No live-view side effect: the flag is read when a count is reported.
-  return patchService(serviceId, nextNotificationsEnabled);
+  const updated = patchService(serviceId, nextNotificationsEnabled);
+  if (!updated) return null;
+  if (updated.find((s) => s.id === serviceId)?.notificationsEnabled === false) {
+    clearNotificationCount(serviceId);
+  }
+  return updated;
 }
 
 function toggleBlurWhenInactive(serviceId: string): Service[] | null {

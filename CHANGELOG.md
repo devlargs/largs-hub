@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Turning a service's Notifications off now drops its count from the taskbar, Dock and tray.** The switch hid the service's badge in the sidebar, but the count it last reported stayed in the taskbar overlay (Windows), the Dock badge (macOS) and the tray icon, tooltip and menu, and for a hibernated service it stayed there until you opened it again. It now leaves those totals straight away, the same way hiding a service does. Applies on Windows and macOS.
 - **Closing the floating YouTube player lets YouTube rest again.** Closing the player with its X button paused the video, but the app kept treating YouTube as floating, so its hidden, paused page kept running at full speed and was never unloaded by **Hibernate inactive services** until you opened YouTube again or locked the workspace. Closing the player now ends the float: YouTube is slowed down in the background and hibernates when idle like any other service. Applies on Windows and macOS.
 
 ## [0.1.122] (2026-12-08)
