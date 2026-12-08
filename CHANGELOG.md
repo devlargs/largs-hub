@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.117] (2026-12-08)
 - **The privacy cover stays on in a small window.** Shrinking the window while a WhatsApp chat with photos or link previews was open could make the privacy cover disappear, because a chat photo looked big enough to be WhatsApp's full-screen photo viewer. It only came back once the window was made larger again. The cover now only steps aside for media that's actually open full screen. Applies on Windows and macOS.
 - **Largs Hub has a website.** [devlargs.github.io/largs-hub](https://devlargs.github.io/largs-hub/) shows what the app does and offers the download for your computer: the Windows installer on Windows, the Apple Silicon or Intel DMG on macOS. It's built and published on its own, so website changes (and lint, format or design-log changes) never cause an app update. The app is unchanged on Windows and macOS.
 - **Security updates for bundled libraries.** The WebSocket library the account sync connects through and a URL parser used for settings validation are updated to versions with known security problems fixed. Nothing changes in how the app looks or works on Windows and macOS.
