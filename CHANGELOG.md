@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Hibernation no longer hangs up a call.** With **Hibernate inactive services** on, a Messenger or Facebook service you'd switched away from could be unloaded while you were still talking in its call window, which closed the window and ended the call. A service with its call window open now counts as busy and stays loaded; once the call window closes it can be unloaded at the next check as usual. Applies on Windows and macOS.
 - **Only Messenger itself gets Messenger automation.** Any service whose address merely contained "messenger", such as a custom service on `notmessenger.example.com`, was offered the Automation button and panel, and its tasks injected Messenger's scripts into that site. Automation is now offered only on `messenger.com` and its subdomains, the same way WhatsApp only matches `whatsapp.com`. Applies on Windows and macOS.
 
 ## [0.1.121] (2026-12-08)

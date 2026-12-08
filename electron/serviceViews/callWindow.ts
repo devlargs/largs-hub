@@ -226,6 +226,13 @@ export function closeCallWindowForTeardown(serviceId: string) {
 
 export { setCallWindowsLocked } from "./cycleCallWindows";
 
+// Whether the service has a live in-app call window. Hibernation treats it as
+// busy: unloading the service would close the window and end the call (#183).
+export function hasOpenCallWindow(serviceId: string): boolean {
+  const callWindow = callWindows.get(partitionFor(serviceId));
+  return !!callWindow && !callWindow.isDestroyed();
+}
+
 export function isAnyCallAudible(): boolean {
   for (const callWindow of callWindows.values()) {
     if (!callWindow.isDestroyed() && callWindow.webContents.isCurrentlyAudible()) return true;

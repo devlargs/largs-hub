@@ -8,6 +8,7 @@ const candidate = (overrides: Partial<HibernationCandidate> = {}): HibernationCa
   serviceId: "svc",
   lastActiveAt: CUTOFF - 60_000, // idle past the cutoff
   audible: false,
+  hasCallWindow: false,
   hasAutomation: false,
   hasDownload: false,
   floatingVideo: false,
@@ -50,6 +51,15 @@ describe("shouldHibernate", () => {
   // is exactly the view the idle sweep was tearing down.
   it("spares a view with running automation", () => {
     expect(shouldHibernate(candidate({ hasAutomation: true }), "other", CUTOFF)).toEqual({
+      hibernate: false,
+      reason: "busy",
+    });
+  });
+
+  // #183: a call's audio plays in its own window, never in the service view, and
+  // unloading the service closes that window and ends the call.
+  it("spares a view with an open call window", () => {
+    expect(shouldHibernate(candidate({ hasCallWindow: true }), "other", CUTOFF)).toEqual({
       hibernate: false,
       reason: "busy",
     });

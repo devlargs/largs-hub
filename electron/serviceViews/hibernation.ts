@@ -4,6 +4,7 @@ import { hasAutomationForService } from "../messengerAutomation";
 import { shouldHibernate } from "../hibernationPolicy";
 import { resetDecreaseDebounce } from "../notificationCounts";
 import { isVideoFloating, partitionFor, serviceLastActive, serviceViews, viewState } from "./state";
+import { hasOpenCallWindow } from "./callWindow";
 import { destroyServiceView } from "./visibility";
 
 // Periodic teardown of idle service views (hibernationPolicy.ts decides which).
@@ -37,6 +38,7 @@ function sweepHibernation() {
         // Work the user started and expects to keep running in the background,
         // which is exactly when the idle timer fires (issue #76).
         audible: view.webContents.isCurrentlyAudible(),
+        hasCallWindow: hasOpenCallWindow(serviceId),
         hasAutomation: hasAutomationForService(serviceId),
         hasDownload: hasActiveDownload(partitionFor(serviceId)),
         floatingVideo: isVideoFloating(serviceId),

@@ -15,6 +15,11 @@ export interface HibernationCandidate {
   lastActiveAt: number | undefined;
   /** The view is currently playing audio (a call, a video). */
   audible: boolean;
+  /**
+   * The service has its in-app call window open. A call's audio plays in that
+   * window, not in the view, and unloading the view closes it (issue #183).
+   */
+  hasCallWindow: boolean;
   /** The service has scheduled or running automation tasks. */
   hasAutomation: boolean;
   /** The view has a download in flight. */
@@ -45,6 +50,7 @@ export function shouldHibernate(
   if (candidate.lastActiveAt > cutoff) return { hibernate: false, reason: "not-idle-yet" };
   if (
     candidate.audible ||
+    candidate.hasCallWindow ||
     candidate.hasAutomation ||
     candidate.hasDownload ||
     candidate.floatingVideo
