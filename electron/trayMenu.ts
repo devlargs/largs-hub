@@ -6,6 +6,8 @@
 //
 // Pure so it can be unit-tested; the Tray itself is built in tray.ts.
 
+import { dockBadgeText } from "./badgeImage";
+
 export interface TrayServiceEntry {
   id: string;
   name: string;
@@ -79,4 +81,27 @@ export type TrayClickAction = "show" | "menu";
 /** A left click shows the window; a Ctrl-click on macOS is a right click, so it opens the menu. */
 export function trayClickAction(platform: NodeJS.Platform, ctrlKey: boolean): TrayClickAction {
   return platform === "darwin" && ctrlKey ? "menu" : "show";
+}
+
+export interface TrayIconChoice {
+  /** File in assets/tray; Electron picks up the "@2x" file next to it. */
+  file: "tray.png" | "trayUnread.png" | "trayTemplate.png";
+  /** macOS template image, recoloured by the menu bar for light and dark. */
+  template: boolean;
+  /** Text beside the macOS menu-bar icon ("" clears it); null where setTitle doesn't exist. */
+  title: string | null;
+}
+
+/**
+ * The tray image for an unread total (issue #195). The icon always stays the
+ * app icon: Windows adds a red dot when anything is unread (a number is
+ * unreadable at 16 px and already shows in the taskbar overlay, tooltip and
+ * menu), and macOS shows a one-colour template icon with the count beside it,
+ * since a template image can't carry a coloured badge.
+ */
+export function trayIconFor(platform: NodeJS.Platform, total: number): TrayIconChoice {
+  if (platform === "darwin") {
+    return { file: "trayTemplate.png", template: true, title: dockBadgeText(total) };
+  }
+  return { file: total > 0 ? "trayUnread.png" : "tray.png", template: false, title: null };
 }

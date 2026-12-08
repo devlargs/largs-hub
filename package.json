@@ -75,7 +75,8 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "assets/ico/**/*"
+      "assets/ico/**/*",
+      "assets/tray/**/*"
     ],
     "directories": {
       "output": "release"

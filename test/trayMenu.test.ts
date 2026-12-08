@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   trayAttachesContextMenu,
   trayClickAction,
+  trayIconFor,
   trayServiceEntries,
   trayServiceLabel,
   trayTooltip,
@@ -119,5 +120,36 @@ describe("trayClickAction", () => {
 
   it("still shows the window on a Ctrl-click on Windows", () => {
     expect(trayClickAction("win32", true)).toBe("show");
+  });
+});
+
+describe("trayIconFor (issue #195)", () => {
+  it("keeps the app icon on Windows and adds the unread dot only when something is unread", () => {
+    expect(trayIconFor("win32", 0)).toEqual({ file: "tray.png", template: false, title: null });
+    expect(trayIconFor("win32", 5)).toEqual({
+      file: "trayUnread.png",
+      template: false,
+      title: null,
+    });
+  });
+
+  it("uses a template icon on macOS with the count beside it", () => {
+    expect(trayIconFor("darwin", 0)).toEqual({
+      file: "trayTemplate.png",
+      template: true,
+      title: "",
+    });
+    expect(trayIconFor("darwin", 5)).toEqual({
+      file: "trayTemplate.png",
+      template: true,
+      title: "5",
+    });
+    expect(trayIconFor("darwin", 150).title).toBe("99+");
+  });
+
+  it("never swaps the icon for a bare badge", () => {
+    for (const platform of ["win32", "darwin", "linux"] as const) {
+      expect(trayIconFor(platform, 7).file).toMatch(/^tray/);
+    }
   });
 });
