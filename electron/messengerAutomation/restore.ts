@@ -58,6 +58,9 @@ export function sweepOverdue() {
     // More than a slack window late means the timer really did drift.
     if (now - task.nextFireAt < OVERDUE_SLACK_MS) continue;
     if (task.spec.type !== "sendChat") continue; // loops self-correct
+    // Already fired and retrying on a short timer; relaunching would restart
+    // its grace window.
+    if (task.lastResult !== undefined) continue;
     const { serviceId, spec } = task;
     stopTask(task.id);
     launchTask(serviceId, spec, { fireAt: now });

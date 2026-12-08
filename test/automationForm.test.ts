@@ -16,6 +16,8 @@ import {
   tabsFor,
   taskPreview,
 } from "../src/lib/automationForm";
+import { WAITING_FOR_VIEW } from "../electron/automationLiveness";
+import { NOT_SENT_RESULT } from "../electron/messengerAutomation/scheduledSend";
 import type { MessageListGroup } from "../electron/shared/types";
 
 const form = (overrides: Partial<AutomationForm> = {}): AutomationForm => ({
@@ -141,6 +143,13 @@ describe("status text", () => {
     expect(resultLabel("no-input")).toBe("Chat input not found — open a conversation");
     expect(resultLabel("ok")).toBeNull();
     expect(resultLabel(undefined)).toBeNull();
+  });
+
+  it("labels the reasons main stores while a scheduled send waits or gives up", () => {
+    expect(resultLabel(WAITING_FOR_VIEW)).toBe("Waiting for the service to load");
+    expect(resultLabel(NOT_SENT_RESULT)).toBe(
+      "Not sent — couldn't be sent within an hour of its time",
+    );
   });
 
   it("counts missed messages", () => {

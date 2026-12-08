@@ -34,6 +34,9 @@ const RESULT_LABELS: Record<string, string> = {
   "no-call-button": "Call button not found",
   "no-voice-option": "Voice call option not found",
   error: "Could not run in the page",
+  // Set by main while a task waits for its service's page (automationLiveness.ts).
+  "Waiting for the service to load": "Waiting for the service to load",
+  "not-sent": "Not sent — couldn't be sent within an hour of its time",
 };
 
 export const NOTICE_LABELS: Record<NoticeReason, string> = {

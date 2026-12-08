@@ -5,6 +5,7 @@ import { buildSendScript } from "./sendScripts";
 import { platformForService } from "./callPlatforms";
 import { createTask, handleMissingView } from "./lifecycle";
 import { startCallCycle } from "./callCycle";
+import { nextScheduledStep } from "./scheduledSend";
 import { emojiBurst, nextDailyFireAt, randomDelayMs } from "./schedule";
 
 // The task scheduler: arming and looping tasks. Timers live here in the main
@@ -30,14 +31,29 @@ function startSendChat(
   const task = createTask(serviceId, spec);
   task.status = "scheduled";
   task.nextFireAt = target;
-  task.timer = setTimeout(
-    async () => {
-      await inject(serviceId, sendScriptFor(serviceId, spec.message));
+
+  // Only a real send ends the task. Anything else keeps it listed with the
+  // reason and tries again, within the grace window (scheduledSend.ts).
+  const attempt = async () => {
+    const result = await inject(serviceId, sendScriptFor(serviceId, spec.message));
+    if (!tasks.has(task.id)) return; // stopped while firing
+    // No view: wake it (and show "Waiting for the service to load"), or end
+    // the task if the service itself is gone.
+    if (result === null && handleMissingView(task.id, serviceId)) return;
+    const step = nextScheduledStep(result, target, Date.now());
+    if (step.action === "done") {
       tasks.delete(task.id);
-      pushUpdate();
-    },
-    Math.max(0, target - Date.now()),
-  );
+    } else if (step.action === "give-up") {
+      task.nextFireAt = null;
+      task.lastResult = step.reason;
+    } else {
+      if (result !== null) task.lastResult = result;
+      task.nextFireAt = Date.now() + step.delayMs;
+      task.timer = setTimeout(attempt, step.delayMs);
+    }
+    pushUpdate();
+  };
+  task.timer = setTimeout(attempt, Math.max(0, target - Date.now()));
 }
 
 // Shared loop for the repeating task types: fire, then reschedule with a
