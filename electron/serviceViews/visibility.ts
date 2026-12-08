@@ -1,7 +1,7 @@
 import { store, isInternalService } from "../store";
 import { showsWebView } from "../serviceFlags";
 import { clearNotificationCount } from "../notificationCounts";
-import { getDeps, serviceLastActive, serviceViews, viewState } from "./state";
+import { floatingVideos, getDeps, serviceLastActive, serviceViews, viewState } from "./state";
 import { getViewBounds } from "./layout";
 import {
   applyBlurToView,
@@ -16,6 +16,12 @@ import { closeCallWindowForTeardown, isAnyCallAudible, setCallWindowsLocked } fr
 import { createServiceView } from "./create";
 import { applySoundToAllViews } from "./sound";
 import { reloadIfBroken } from "./loadRecovery";
+import {
+  exitAllFloatingVideos,
+  floatVideoIfPlaying,
+  forgetFloatingVideo,
+  unfloatVideo,
+} from "./floatingVideo";
 
 // Which service view is on screen: switching, hiding, suppression while the
 // workspace is locked, window focus/blur, and creating/destroying views.
@@ -24,6 +30,8 @@ import { reloadIfBroken } from "./loadRecovery";
 
 export function setViewsSuppressed(suppressed: boolean) {
   viewState.viewsSuppressed = suppressed;
+  // A floating YouTube player would show the video on top of the lock screen
+  if (suppressed) exitAllFloatingVideos();
   setActiveViewVisible(!suppressed);
   // Nothing behind the lock screen may chime either
   applySoundToAllViews();
@@ -82,6 +90,10 @@ export function showService(serviceId: string) {
   // Hide current view
   if (viewState.activeServiceId) {
     const currentView = serviceViews.get(viewState.activeServiceId);
+    if (currentView && viewState.activeServiceId !== serviceId) {
+      // A playing YouTube video moves to the floating player, before its view hides
+      floatVideoIfPlaying(viewState.activeServiceId, currentView);
+    }
     if (currentView) {
       currentView.setVisible(false);
     }
@@ -98,6 +110,8 @@ export function showService(serviceId: string) {
     mainWindow.contentView.addChildView(view);
   }
 
+  // Back on YouTube: its floating video returns to the page
+  unfloatVideo(serviceId);
   view.setVisible(!viewState.viewsSuppressed);
   view.setBounds(getViewBounds());
   // A page that failed to load (or never finished) is loaded again rather
@@ -137,6 +151,7 @@ export function hideActiveService() {
   if (!viewState.activeServiceId) return;
   const currentView = serviceViews.get(viewState.activeServiceId);
   if (currentView) {
+    floatVideoIfPlaying(viewState.activeServiceId, currentView);
     currentView.setVisible(false);
   }
   // Start the idle clock for the service we're leaving
@@ -162,6 +177,7 @@ export function destroyServiceView(serviceId: string, options?: { clearCounts?: 
     serviceViews.delete(serviceId);
     serviceLastActive.delete(serviceId);
   }
+  forgetFloatingVideo(serviceId);
   // Close any in-app call window tied to this service's partition.
   closeCallWindowForTeardown(serviceId);
   if (options?.clearCounts) {
@@ -202,6 +218,7 @@ export function wakeServiceView(serviceId: string) {
 export function clearAllViewState() {
   serviceViews.clear();
   serviceLastActive.clear();
+  floatingVideos.clear();
   viewState.activeServiceId = null;
 }
 

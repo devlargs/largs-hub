@@ -19,6 +19,8 @@ export interface HibernationCandidate {
   hasAutomation: boolean;
   /** The view has a download in flight. */
   hasDownload: boolean;
+  /** The view's video is in the floating player (muted or not). */
+  floatingVideo: boolean;
 }
 
 export type HibernationDecision =
@@ -28,7 +30,7 @@ export type HibernationDecision =
 /**
  * Whether one view may be hibernated right now.
  *
- * The three "busy" conditions are what makes this more than an idle check: each
+ * The "busy" conditions are what makes this more than an idle check: each
  * is work the user set going and expects to keep running while the view sits in
  * the background, which is exactly when the idle timer would fire.
  */
@@ -41,7 +43,12 @@ export function shouldHibernate(
   // Brand new: give it a full interval rather than counting time it didn't exist.
   if (candidate.lastActiveAt === undefined) return { hibernate: false, reason: "no-timestamp" };
   if (candidate.lastActiveAt > cutoff) return { hibernate: false, reason: "not-idle-yet" };
-  if (candidate.audible || candidate.hasAutomation || candidate.hasDownload) {
+  if (
+    candidate.audible ||
+    candidate.hasAutomation ||
+    candidate.hasDownload ||
+    candidate.floatingVideo
+  ) {
     return { hibernate: false, reason: "busy" };
   }
   return { hibernate: true };

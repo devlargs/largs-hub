@@ -16,6 +16,7 @@
 //   callWindow.ts   Messenger call popup window + Call Cycle hooks
 //   cycleCallWindows.ts  where a cycle's call popup sits, and behind the lock
 //   automationThrottling.ts  views running automation skip background throttling
+//   floatingVideo.ts  YouTube's video in a floating player while you're elsewhere
 //   contextMenu.ts  native right-click menu
 //   scripts.ts      injected page scripts (pure, snapshot-tested)
 

@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`floating video scripts > matches snapshots 1`] = `
+"
+(async () => {
+  const TOKEN = "__largs_float_abc__";
+  const video = document.querySelector("video.html5-main-video") || document.querySelector("video");
+  if (!video || video.paused || video.ended || video.readyState < 2) return false;
+  if (document.pictureInPictureElement === video) return true;
+  if (!document.pictureInPictureEnabled || video.disablePictureInPicture) return false;
+  try {
+    await video.requestPictureInPicture();
+  } catch {
+    return false;
+  }
+  video.addEventListener(
+    "leavepictureinpicture",
+    () => {
+      setTimeout(() => {
+        if (!video.paused && !video.ended) console.debug(TOKEN);
+      }, 300);
+    },
+    { once: true },
+  );
+  return true;
+})()
+"
+`;
+
+exports[`floating video scripts > matches snapshots 2`] = `
+"
+(() => {
+  if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+})()
+"
+`;

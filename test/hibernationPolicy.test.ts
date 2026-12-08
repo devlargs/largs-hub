@@ -10,6 +10,7 @@ const candidate = (overrides: Partial<HibernationCandidate> = {}): HibernationCa
   audible: false,
   hasAutomation: false,
   hasDownload: false,
+  floatingVideo: false,
   ...overrides,
 });
 
@@ -63,6 +64,13 @@ describe("shouldHibernate", () => {
 
   it("spares a view with a download in flight", () => {
     expect(shouldHibernate(candidate({ hasDownload: true }), "other", CUTOFF)).toEqual({
+      hibernate: false,
+      reason: "busy",
+    });
+  });
+
+  it("spares a view whose video is in the floating player, even muted", () => {
+    expect(shouldHibernate(candidate({ floatingVideo: true }), "other", CUTOFF)).toEqual({
       hibernate: false,
       reason: "busy",
     });

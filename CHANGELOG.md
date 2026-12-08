@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **YouTube keeps playing in a floating player.** Switch to another service while a YouTube video is playing and the video moves into a small player that stays on top of every window, so you can keep watching while you work in Gmail, Messenger or anything else. Drag it anywhere and resize it. Going back to YouTube puts the video back in the page, and so does the player's **back to tab** button, which also switches the app to YouTube. The close button pauses the video. Locking the workspace closes the player, and an idle YouTube service with a floating video is never unloaded. Applies on Windows and macOS.
 
 ## [0.1.117] (2026-12-08)
 - **The privacy cover stays on in a small window.** Shrinking the window while a WhatsApp chat with photos or link previews was open could make the privacy cover disappear, because a chat photo looked big enough to be WhatsApp's full-screen photo viewer. It only came back once the window was made larger again. The cover now only steps aside for media that's actually open full screen. Applies on Windows and macOS.

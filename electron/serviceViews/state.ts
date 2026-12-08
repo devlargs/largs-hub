@@ -28,6 +28,16 @@ export const serviceViews = new Map<string, WebContentsView>();
 // of idle views. The active view is exempt and carries no entry while active.
 export const serviceLastActive = new Map<string, number>();
 
+// YouTube views whose video is in the floating player (floatingVideo.ts), each
+// with the token its "back to tab" report carries. Here rather than in
+// floatingVideo.ts so throttling and hibernation can read it without importing
+// the module that switches views.
+export const floatingVideos = new Map<string, string>();
+
+export function isVideoFloating(serviceId: string): boolean {
+  return floatingVideos.has(serviceId);
+}
+
 export const viewState = {
   activeServiceId: null as string | null,
   windowFocused: true,

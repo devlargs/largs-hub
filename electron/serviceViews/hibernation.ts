@@ -3,7 +3,7 @@ import { hasActiveDownload } from "../downloads";
 import { hasAutomationForService } from "../messengerAutomation";
 import { shouldHibernate } from "../hibernationPolicy";
 import { resetDecreaseDebounce } from "../notificationCounts";
-import { partitionFor, serviceLastActive, serviceViews, viewState } from "./state";
+import { isVideoFloating, partitionFor, serviceLastActive, serviceViews, viewState } from "./state";
 import { destroyServiceView } from "./visibility";
 
 // Periodic teardown of idle service views (hibernationPolicy.ts decides which).
@@ -39,6 +39,7 @@ function sweepHibernation() {
         audible: view.webContents.isCurrentlyAudible(),
         hasAutomation: hasAutomationForService(serviceId),
         hasDownload: hasActiveDownload(partitionFor(serviceId)),
+        floatingVideo: isVideoFloating(serviceId),
       },
       viewState.activeServiceId,
       cutoff,
