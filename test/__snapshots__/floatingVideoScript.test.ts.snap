@@ -2,27 +2,99 @@
 
 exports[`floating video scripts > matches snapshots 1`] = `
 "
-(async () => {
+(() => {
   const TOKEN = "__largs_float_abc__";
   const video = document.querySelector("video.html5-main-video") || document.querySelector("video");
   if (!video || video.paused || video.ended || video.readyState < 2) return false;
-  if (document.pictureInPictureElement === video) return true;
-  if (!document.pictureInPictureEnabled || video.disablePictureInPicture) return false;
+  if (video.hasAttribute("data-largs-float")) return true;
+  if (typeof video.showPopover !== "function") return false;
+
+  const style = document.createElement("style");
+  style.id = "__largs_float_style";
+  style.textContent = "\\nvideo[data-largs-float] {\\n  position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;\\n  max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;\\n  border: 0 !important; transform: none !important; object-fit: contain !important;\\n  background: #000 !important; overflow: hidden !important;\\n}\\nvideo[data-largs-float]::backdrop, #__largs_float_controls::backdrop { display: none !important; }\\n#__largs_float_controls {\\n  position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;\\n  margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important;\\n  overflow: hidden !important; cursor: grab; font: 600 12px system-ui, sans-serif; user-select: none;\\n}\\n#__largs_float_controls:active { cursor: grabbing; }\\n#__largs_float_controls .largs-float-bar {\\n  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;\\n  gap: 8px; padding: 8px; background: linear-gradient(rgba(0, 0, 0, 0.7), transparent);\\n  opacity: 0; transition: opacity 0.15s;\\n}\\n#__largs_float_controls:hover .largs-float-bar { opacity: 1; }\\n#__largs_float_controls button {\\n  all: unset; cursor: pointer; padding: 4px 10px; border-radius: 6px;\\n  background: rgba(30, 30, 46, 0.85); color: #cdd6f4; font: inherit;\\n}\\n#__largs_float_controls button:hover { background: rgba(69, 71, 90, 0.95); }\\n";
+  (document.head || document.documentElement).appendChild(style);
+
+  const controls = document.createElement("div");
+  controls.id = "__largs_float_controls";
+  controls.setAttribute("popover", "manual");
+  const bar = document.createElement("div");
+  bar.className = "largs-float-bar";
+  const button = (label, title, onClick) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.title = title;
+    b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onClick();
+    });
+    return b;
+  };
+  bar.appendChild(button("\\u21A9 Back to YouTube", "Back to YouTube", () => console.debug(TOKEN)));
+  bar.appendChild(
+    button("\\u2715", "Close", () => {
+      video.pause();
+      console.debug(TOKEN + ":closed");
+    }),
+  );
+  controls.appendChild(bar);
+
+  // Drag the player (main moves the view), or click to play/pause
+  let press = null;
+  let pending = { dx: 0, dy: 0 };
+  let frame = 0;
+  const flush = () => {
+    frame = 0;
+    if (!pending.dx && !pending.dy) return;
+    console.debug(TOKEN + ":move:" + pending.dx + "," + pending.dy);
+    pending = { dx: 0, dy: 0 };
+  };
+  controls.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    controls.setPointerCapture(e.pointerId);
+    press = { x: e.screenX, y: e.screenY, moved: 0 };
+  });
+  controls.addEventListener("pointermove", (e) => {
+    if (!press) return;
+    const dx = e.screenX - press.x;
+    const dy = e.screenY - press.y;
+    if (!dx && !dy) return;
+    press.x = e.screenX;
+    press.y = e.screenY;
+    press.moved += Math.abs(dx) + Math.abs(dy);
+    pending.dx += dx;
+    pending.dy += dy;
+    if (!frame) frame = requestAnimationFrame(flush);
+  });
+  const release = () => {
+    if (!press) return;
+    const click = press.moved < 4;
+    press = null;
+    flush();
+    if (click) {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    }
+  };
+  controls.addEventListener("pointerup", release);
+  controls.addEventListener("pointercancel", () => {
+    press = null;
+    flush();
+  });
+
+  video.setAttribute("data-largs-float", "");
+  video.setAttribute("popover", "manual");
+  (document.body || document.documentElement).appendChild(controls);
   try {
-    await video.requestPictureInPicture();
+    video.showPopover();
+    controls.showPopover();
   } catch {
+    controls.remove();
+    style.remove();
+    video.removeAttribute("popover");
+    video.removeAttribute("data-largs-float");
     return false;
   }
-  video.addEventListener(
-    "leavepictureinpicture",
-    () => {
-      setTimeout(() => {
-        if (!video.paused && !video.ended) console.debug(TOKEN);
-        else console.debug(TOKEN + ":closed");
-      }, 300);
-    },
-    { once: true },
-  );
   return true;
 })()
 "
@@ -31,7 +103,18 @@ exports[`floating video scripts > matches snapshots 1`] = `
 exports[`floating video scripts > matches snapshots 2`] = `
 "
 (() => {
-  if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+  const controls = document.getElementById("__largs_float_controls");
+  if (controls) {
+    try { controls.hidePopover(); } catch {}
+    controls.remove();
+  }
+  const video = document.querySelector("video[data-largs-float]");
+  if (video) {
+    try { video.hidePopover(); } catch {}
+    video.removeAttribute("popover");
+    video.removeAttribute("data-largs-float");
+  }
+  document.getElementById("__largs_float_style")?.remove();
 })()
 "
 `;

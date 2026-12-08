@@ -2,7 +2,7 @@ import { ipcMain, shell } from "electron";
 import { isFromApp } from "../appOrigin";
 import { createUiLayerCounter } from "../uiLayer";
 import { externalWebUrl } from "../externalLinks";
-import { setActiveViewVisible, setAutomationSplitOpen } from "../serviceViews";
+import { setAutomationSplitOpen, setServiceLayerVisible } from "../serviceViews";
 import { closeLinkPreview } from "./linkPreview";
 import { windowState } from "./state";
 
@@ -11,7 +11,7 @@ import { windowState } from "./state";
 // traffic lights). Only the app's page has the preload, so the isFromApp
 // checks are defense in depth (issue #127).
 export function registerWindowIpc() {
-  const uiLayer = createUiLayerCounter(setActiveViewVisible);
+  const uiLayer = createUiLayerCounter(setServiceLayerVisible);
   ipcMain.on("bring-ui-to-front", (event) => {
     if (isFromApp(event)) uiLayer.bringToFront();
   });

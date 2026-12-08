@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Keeps a playing YouTube video visible and playing in a floating, always-on-top player while the user works in other services, and puts it back in the YouTube page when they return.
+Keeps a playing YouTube video visible and playing in a small in-app floating player, inside the app window, while the user works in other services, and puts it back in the YouTube page when they return.
 
 ## Requirements
 
@@ -31,12 +31,12 @@ The app SHALL refuse to add a second YouTube service, and SHALL refuse to change
 
 ### Requirement: Video floats when leaving YouTube
 
-When the user leaves a YouTube service (for another service, Home, or an internal or disabled service) while its page is on YouTube and a video is playing, the app SHALL move the video into the system's Picture-in-Picture player, which stays on top of every window and keeps playing, on both Windows and macOS. Nothing SHALL float for a paused or ended video, a page that has left YouTube, or a page that disallows Picture-in-Picture.
+When the user leaves a YouTube service (for another service, Home, or an internal or disabled service) while its page is on YouTube and a video is playing, the app SHALL move the video into an in-app floating player in the bottom-right corner of the service area, drawn above whatever is on screen there and kept playing, on both Windows and macOS. Nothing SHALL float for a paused or ended video or a page that has left YouTube.
 
 #### Scenario: Switch away during playback
 
 - **WHEN** a YouTube video is playing and the user clicks another service in the sidebar
-- **THEN** the video continues playing in a floating player on top of the app
+- **THEN** the video continues playing in a floating player in the bottom-right corner of the app, above the other service
 
 #### Scenario: Paused video
 
@@ -46,7 +46,7 @@ When the user leaves a YouTube service (for another service, Home, or an interna
 #### Scenario: Going Home
 
 - **WHEN** a YouTube video is playing and the user presses Ctrl+1 to go Home
-- **THEN** the video moves into the floating player
+- **THEN** the video moves into the floating player, above the Home page
 
 ### Requirement: Returning to YouTube puts the video back
 
@@ -56,15 +56,6 @@ When the user switches back to the YouTube service, the app SHALL close its floa
 
 - **WHEN** a video is floating and the user clicks the YouTube service
 - **THEN** the floating player closes and the video is shown in the page
-
-### Requirement: Back to tab button
-
-When the user presses the floating player's "back to tab" button while the video is still playing, the app SHALL switch to the YouTube service (as a sidebar click would), restoring, showing and focusing the main window if it was minimized or hidden. While the workspace is locked, the app SHALL NOT switch services or bring the window forward this way.
-
-#### Scenario: Back to tab from a minimized window
-
-- **WHEN** the main window is minimized and the user presses back to tab on the floating player
-- **THEN** the window is restored and focused with the YouTube service on screen and the video playing in the page
 
 ### Requirement: Closing the floating player
 
@@ -106,3 +97,49 @@ When the YouTube service's view is closed (disabled, removed, its address change
 
 - **WHEN** a video is floating and the user disables the YouTube service
 - **THEN** the floating player goes away with the service's page
+
+### Requirement: Back to YouTube button
+
+When the user presses the floating player's "Back to YouTube" button, the app SHALL switch to the YouTube service (as a sidebar click would) and the video SHALL continue in the YouTube page. While the workspace is locked, the app SHALL NOT switch services this way.
+
+#### Scenario: Back to YouTube
+
+- **WHEN** a video is floating over Gmail and the user presses Back to YouTube on the player
+- **THEN** the app shows the YouTube service with the video playing in the page
+
+### Requirement: Floating player stays inside the app window
+
+The floating player SHALL be part of the app window: it SHALL never extend past the service area (right of the sidebar, below the titlebar and find bar, left of the automation panel), SHALL stay inside it when the window is resized or the find bar or automation panel opens or closes, and SHALL NOT be shown over other applications or the desktop.
+
+#### Scenario: Shrinking the window
+
+- **WHEN** a video is floating and the user makes the app window smaller
+- **THEN** the player stays fully inside the service area
+
+#### Scenario: Another application in front
+
+- **WHEN** a video is floating and the user brings another application's window in front of Largs Hub
+- **THEN** the player is covered with the app window instead of floating above the other application
+
+### Requirement: Moving the floating player
+
+The user SHALL be able to drag the floating player to any position inside the service area; it SHALL stop at the area's edges. A click on the player's video without dragging SHALL toggle play and pause and SHALL NOT end the float.
+
+#### Scenario: Dragging past the edge
+
+- **WHEN** the user drags the player towards the sidebar beyond the service area's left edge
+- **THEN** the player stops against the left edge of the service area
+
+#### Scenario: Click to pause
+
+- **WHEN** the user clicks the floating video without dragging
+- **THEN** the video pauses and the player stays open
+
+### Requirement: Floating player hides under app dialogs
+
+While an app dialog or overlay that hides the active service view is open, the floating player SHALL be hidden as well, and SHALL be shown again when the last such dialog closes, unless the float ended meanwhile.
+
+#### Scenario: Opening Settings
+
+- **WHEN** a video is floating and the user opens Settings
+- **THEN** the player is hidden while Settings is open and reappears, still playing, when Settings closes

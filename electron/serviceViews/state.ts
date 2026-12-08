@@ -31,10 +31,11 @@ export const serviceViews = new Map<string, WebContentsView>();
 export const serviceLastActive = new Map<string, number>();
 
 // YouTube views whose video is in the floating player (floatingVideo.ts), each
-// with the token its "back to tab" report carries. Here rather than in
+// with the token its reports carry and whether the in-app player is on screen
+// yet (it is once the page script has turned the page into the player). Here rather than in
 // floatingVideo.ts so throttling and hibernation can read it without importing
 // the module that switches views.
-export const floatingVideos = new Map<string, string>();
+export const floatingVideos = new Map<string, { token: string; shown: boolean }>();
 
 export function isVideoFloating(serviceId: string): boolean {
   return floatingVideos.has(serviceId);

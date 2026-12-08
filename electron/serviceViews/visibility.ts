@@ -20,6 +20,8 @@ import {
   exitAllFloatingVideos,
   floatVideoIfPlaying,
   forgetFloatingVideo,
+  raiseFloatingPlayers,
+  setFloatingPlayersVisible,
   unfloatVideo,
 } from "./floatingVideo";
 
@@ -39,6 +41,15 @@ export function setViewsSuppressed(suppressed: boolean) {
   applySoundToAllViews();
   // Nor may a call cycle's popup show; automation itself keeps running
   setCallWindowsLocked(suppressed);
+}
+
+/**
+ * The UI layer (an app dialog or overlay) opening or closing: the active
+ * service view and any floating player hide under it and come back after.
+ */
+export function setServiceLayerVisible(visible: boolean) {
+  setActiveViewVisible(visible);
+  setFloatingPlayersVisible(visible);
 }
 
 export function setActiveViewVisible(visible: boolean) {
@@ -133,6 +144,8 @@ export function showService(serviceId: string) {
     else removeBlurFromView(view);
   }
   viewState.activeServiceId = serviceId;
+  // A floating YouTube player stays above whichever service is on screen
+  raiseFloatingPlayers();
   refreshPollRates(); // the newly active view polls faster, the old one slower
 }
 

@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  BACK_TO_TAB_SETTLE_MS,
+  DRAG_THRESHOLD_PX,
   EXIT_FLOAT_SCRIPT,
   FLOATING_VIDEO_WORLD_ID,
   buildFloatVideoScript,
-  isBackToTabMessage,
-  isPlayerClosedMessage,
+  parseFloatMessage,
 } from "../electron/serviceViews/floatingVideoScript";
 import { PASSCODE_OFFER_WORLD_ID } from "../electron/serviceViews/passcodeOfferScript";
 
@@ -20,15 +19,8 @@ describe("floating video scripts", () => {
     expect(() => parses(EXIT_FLOAT_SCRIPT)).not.toThrow();
   });
 
-  it("embeds the token as a string literal and waits for the close button's pause", () => {
-    const script = buildFloatVideoScript(TOKEN);
-    expect(script).toContain(`const TOKEN = "${TOKEN}";`);
-    expect(script).toContain(`}, ${BACK_TO_TAB_SETTLE_MS});`);
-    expect(script).toContain("if (!video.paused && !video.ended) console.debug(TOKEN);");
-  });
-
-  it("reports the close button too, so the float ends when the player is closed", () => {
-    expect(buildFloatVideoScript(TOKEN)).toContain('else console.debug(TOKEN + ":closed");');
+  it("embeds the token as a string literal", () => {
+    expect(buildFloatVideoScript(TOKEN)).toContain(`const TOKEN = "${TOKEN}";`);
   });
 
   it("can't be broken out of by a token with quotes", () => {
@@ -38,6 +30,33 @@ describe("floating video scripts", () => {
   it("only floats a video that is playing", () => {
     expect(buildFloatVideoScript(TOKEN)).toContain(
       "if (!video || video.paused || video.ended || video.readyState < 2) return false;",
+    );
+  });
+
+  it("stays in the page: no system Picture-in-Picture window", () => {
+    const script = buildFloatVideoScript(TOKEN);
+    expect(script).not.toContain("requestPictureInPicture");
+    expect(script).toContain("video.showPopover();");
+    expect(EXIT_FLOAT_SCRIPT).not.toContain("exitPictureInPicture");
+  });
+
+  it("never uses innerHTML (YouTube enforces Trusted Types)", () => {
+    expect(buildFloatVideoScript(TOKEN)).not.toContain("innerHTML");
+  });
+
+  it("reports back, close and drags with the token", () => {
+    const script = buildFloatVideoScript(TOKEN);
+    expect(script).toContain("() => console.debug(TOKEN)");
+    expect(script).toContain('console.debug(TOKEN + ":closed");');
+    expect(script).toContain('console.debug(TOKEN + ":move:" + pending.dx + "," + pending.dy);');
+    expect(script).toContain(`const click = press.moved < ${DRAG_THRESHOLD_PX};`);
+  });
+
+  it("undoes everything it adds", () => {
+    expect(EXIT_FLOAT_SCRIPT).toContain('document.getElementById("__largs_float_controls")');
+    expect(EXIT_FLOAT_SCRIPT).toContain('video.removeAttribute("data-largs-float");');
+    expect(EXIT_FLOAT_SCRIPT).toContain(
+      'document.getElementById("__largs_float_style")?.remove();',
     );
   });
 
@@ -53,34 +72,31 @@ describe("floating video scripts", () => {
   });
 });
 
-describe("isBackToTabMessage", () => {
-  it("accepts exactly the current float's token", () => {
-    expect(isBackToTabMessage("tok", "tok")).toBe(true);
+describe("parseFloatMessage", () => {
+  it("reads back, close and move reports for the current float", () => {
+    expect(parseFloatMessage("tok", "tok")).toEqual({ kind: "back" });
+    expect(parseFloatMessage("tok:closed", "tok")).toEqual({ kind: "closed" });
+    expect(parseFloatMessage("tok:move:-12,7.5", "tok")).toEqual({
+      kind: "move",
+      dx: -12,
+      dy: 7.5,
+    });
   });
 
   it("ignores other lines, partial matches and a float that is over", () => {
-    expect(isBackToTabMessage("tok and more", "tok")).toBe(false);
-    expect(isBackToTabMessage("other", "tok")).toBe(false);
-    expect(isBackToTabMessage("tok", undefined)).toBe(false);
-    expect(isBackToTabMessage("", "")).toBe(false);
-    expect(isBackToTabMessage(42, "tok")).toBe(false);
-  });
-});
-
-describe("isPlayerClosedMessage", () => {
-  it("accepts exactly the current float's close line", () => {
-    expect(isPlayerClosedMessage("tok:closed", "tok")).toBe(true);
+    expect(parseFloatMessage("tok and more", "tok")).toBeNull();
+    expect(parseFloatMessage("other", "tok")).toBeNull();
+    expect(parseFloatMessage("other:closed", "tok")).toBeNull();
+    expect(parseFloatMessage("tok", undefined)).toBeNull();
+    expect(parseFloatMessage("", "")).toBeNull();
+    expect(parseFloatMessage(42, "tok")).toBeNull();
   });
 
-  it("never mistakes back to tab for a close, or a close for back to tab", () => {
-    expect(isPlayerClosedMessage("tok", "tok")).toBe(false);
-    expect(isBackToTabMessage("tok:closed", "tok")).toBe(false);
-  });
-
-  it("ignores other lines and a float that is over", () => {
-    expect(isPlayerClosedMessage("other:closed", "tok")).toBe(false);
-    expect(isPlayerClosedMessage("tok:closed", undefined)).toBe(false);
-    expect(isPlayerClosedMessage(":closed", "")).toBe(false);
-    expect(isPlayerClosedMessage(42, "tok")).toBe(false);
+  it("rejects malformed moves", () => {
+    expect(parseFloatMessage("tok:move:1", "tok")).toBeNull();
+    expect(parseFloatMessage("tok:move:1,2,3", "tok")).toBeNull();
+    expect(parseFloatMessage("tok:move:a,b", "tok")).toBeNull();
+    expect(parseFloatMessage("tok:move:Infinity,1", "tok")).toBeNull();
+    expect(parseFloatMessage("tok:move:,", "tok")).toBeNull();
   });
 });

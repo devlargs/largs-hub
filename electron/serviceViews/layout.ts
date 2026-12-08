@@ -1,6 +1,7 @@
 import { computeAutomationLayout } from "../automationLayout";
 import { SIDEBAR_WIDTH, TITLEBAR_HEIGHT, FIND_BAR_HEIGHT } from "../shared/layout";
 import { getDeps, serviceViews, viewState } from "./state";
+import { repositionFloatingPlayers } from "./floatingVideo";
 
 // The active service view's bounds: right of the sidebar, below the titlebar,
 // minus whatever the find bar and the automation panel reserve.
@@ -73,6 +74,8 @@ export function getViewBounds() {
 }
 
 export function repositionActiveView() {
+  // The floating YouTube player stays inside the pane as it changes size
+  repositionFloatingPlayers();
   if (!viewState.activeServiceId) return;
   const view = serviceViews.get(viewState.activeServiceId);
   if (view) {
