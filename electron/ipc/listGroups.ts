@@ -1,5 +1,6 @@
 import { ipcMain } from "electron";
 import { store } from "../store";
+import { isFromApp } from "../appOrigin";
 import {
   ListGroupResult,
   MessageListGroup,
@@ -9,7 +10,10 @@ import {
 
 // IPC: CRUD for the saved message lists used by the Messenger "Random list"
 // automation. Every mutation returns the full updated list so the renderer can
-// replace its state in one go, matching ipc/services.ts.
+// replace its state in one go, matching ipc/services.ts. Changes answer only
+// the app's own page (issue #169).
+
+const NOT_FROM_APP = "Not allowed";
 
 export interface ListGroupsResult {
   ok: boolean;
@@ -24,8 +28,9 @@ function readGroups(): MessageListGroup[] {
 export function registerListGroupsIpc() {
   ipcMain.handle("get-list-groups", (): MessageListGroup[] => readGroups());
 
-  ipcMain.handle("add-list-group", (_event, raw: unknown): ListGroupsResult => {
+  ipcMain.handle("add-list-group", (event, raw: unknown): ListGroupsResult => {
     const groups = readGroups();
+    if (!isFromApp(event)) return { ok: false, error: NOT_FROM_APP, groups };
     const result: ListGroupResult = sanitizeMessageListGroup(raw, Date.now());
     if (!result.ok) return { ok: false, error: result.error, groups };
     if (groups.some((g) => g.id === result.group.id)) {
@@ -36,8 +41,9 @@ export function registerListGroupsIpc() {
     return { ok: true, groups: updated };
   });
 
-  ipcMain.handle("update-list-group", (_event, raw: unknown): ListGroupsResult => {
+  ipcMain.handle("update-list-group", (event, raw: unknown): ListGroupsResult => {
     const groups = readGroups();
+    if (!isFromApp(event)) return { ok: false, error: NOT_FROM_APP, groups };
     const result = sanitizeMessageListGroup(raw, Date.now());
     if (!result.ok) return { ok: false, error: result.error, groups };
     const existing = groups.find((g) => g.id === result.group.id);
@@ -55,8 +61,9 @@ export function registerListGroupsIpc() {
 
   // A running task holds its own copy of the messages, so deleting the list it
   // came from deliberately leaves that task running to completion.
-  ipcMain.handle("remove-list-group", (_event, groupId: unknown): ListGroupsResult => {
+  ipcMain.handle("remove-list-group", (event, groupId: unknown): ListGroupsResult => {
     const groups = readGroups();
+    if (!isFromApp(event)) return { ok: false, error: NOT_FROM_APP, groups };
     if (typeof groupId !== "string") return { ok: false, error: "Invalid list", groups };
     const updated = groups.filter((g) => g.id !== groupId);
     store.set("messageListGroups", updated);

@@ -140,7 +140,9 @@ export function registerServicesIpc(deps: ServicesIpcDeps) {
     return services;
   });
 
-  ipcMain.handle("reorder-services", (_event, serviceIds: unknown) => {
+  // Reordering and the toggles answer only the app's own page too (issue #169).
+  ipcMain.handle("reorder-services", (event, serviceIds: unknown) => {
+    if (!isFromApp(event)) return store.get("services");
     if (!Array.isArray(serviceIds) || !serviceIds.every((id) => typeof id === "string")) {
       return store.get("services");
     }
@@ -149,15 +151,18 @@ export function registerServicesIpc(deps: ServicesIpcDeps) {
     return reordered;
   });
 
-  ipcMain.handle("toggle-mute-service", (_event, serviceId: string) => {
+  ipcMain.handle("toggle-mute-service", (event, serviceId: string) => {
+    if (!isFromApp(event)) return store.get("services");
     return toggleMute(serviceId) ?? store.get("services");
   });
 
-  ipcMain.handle("toggle-service-enabled", (_event, serviceId: string) => {
+  ipcMain.handle("toggle-service-enabled", (event, serviceId: string) => {
+    if (!isFromApp(event)) return store.get("services");
     return toggleEnabled(serviceId) ?? store.get("services");
   });
 
-  ipcMain.handle("toggle-service-notifications", (_event, serviceId: string) => {
+  ipcMain.handle("toggle-service-notifications", (event, serviceId: string) => {
+    if (!isFromApp(event)) return store.get("services");
     return toggleNotifications(serviceId) ?? store.get("services");
   });
 
