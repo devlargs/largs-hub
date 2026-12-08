@@ -1,7 +1,6 @@
-import type { AutomationTask } from "../shared/types";
 import { planTaskRestore, restorableTasks } from "../automationRestore";
-import { deps, pushUpdate, sendToUi, tasks } from "./runtime";
-import { stopTask } from "./lifecycle";
+import { deps, pushUpdate, tasks } from "./runtime";
+import { holdTask, stopTask } from "./lifecycle";
 import { launchTask } from "./tasks";
 
 // Bringing tasks back after a restart, and after the timers drifted in sleep.
@@ -21,11 +20,13 @@ export function restorePersistedTasks() {
   }
 
   const now = Date.now();
-  const missed: AutomationTask[] = [];
   for (const task of stored) {
     const plan = planTaskRestore(task, now);
     if (plan.action === "drop") {
-      missed.push({ ...task, lastResult: plan.reason });
+      // Not sent, but kept listed (and stored) with the reason until the user
+      // dismisses it. A one-off notice at launch reached no one: the panel
+      // isn't open yet (issue #178).
+      holdTask(task, plan.reason);
       continue;
     }
     if (plan.action === "fire-now") {
@@ -42,10 +43,6 @@ export function restorePersistedTasks() {
   }
 
   pushUpdate();
-  if (missed.length > 0) {
-    // The panel would otherwise just show an empty list with no explanation.
-    sendToUi("messenger-automation-missed", missed);
-  }
 }
 
 // Long timers don't survive OS sleep accurately — a setTimeout armed for

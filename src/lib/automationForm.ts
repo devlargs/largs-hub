@@ -37,6 +37,8 @@ const RESULT_LABELS: Record<string, string> = {
   // Set by main while a task waits for its service's page (automationLiveness.ts).
   "Waiting for the service to load": "Waiting for the service to load",
   "not-sent": "Not sent — couldn't be sent within an hour of its time",
+  // Set by main at launch for a message long overdue (automationRestore.ts).
+  "missed-while-closed": "Missed while the app was closed — not sent",
 };
 
 export const NOTICE_LABELS: Record<NoticeReason, string> = {
@@ -87,12 +89,6 @@ export function formForPlatform(
 // (or failed in a way the panel has no wording for).
 export function resultLabel(lastResult: string | undefined): string | null {
   return lastResult && RESULT_LABELS[lastResult] ? RESULT_LABELS[lastResult] : null;
-}
-
-export function missedMessage(count: number): string {
-  return count === 1
-    ? "A scheduled message was missed while the app was closed"
-    : `${count} scheduled messages were missed while the app was closed`;
 }
 
 export function formatCountdown(ms: number): string {

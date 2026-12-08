@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import type { TaskSpec } from "../shared/types";
+import type { AutomationTask, TaskSpec } from "../shared/types";
 import { LivenessAction, livenessFor } from "../automationLiveness";
 import { InternalTask, deps, pushUpdate, sendToUi, tasks } from "./runtime";
 import { clearAutoStop } from "./autoStop";
@@ -22,6 +22,22 @@ export function createTask(serviceId: string, spec: TaskSpec): InternalTask {
   };
   tasks.set(task.id, task);
   return task;
+}
+
+/**
+ * Put a stored task back in the list without arming it: a scheduled message
+ * whose moment passed long ago stays listed with the reason until the user
+ * dismisses it (issue #178). The caller pushes the update.
+ */
+export function holdTask(task: AutomationTask, reason: string): void {
+  tasks.set(task.id, {
+    ...task,
+    status: "scheduled",
+    nextFireAt: null,
+    lastResult: reason,
+    timer: null,
+    noticeTimer: null,
+  });
 }
 
 // hangUp defaults true so user-initiated stops also end a ringing call. The answered path passes false — the call connected and must stay.

@@ -1,4 +1,5 @@
-import { IoStopCircleOutline } from "react-icons/io5";
+import { IoCloseCircleOutline, IoStopCircleOutline } from "react-icons/io5";
+import { isDormantTask } from "@shared/automationTask";
 import type { AutomationTask } from "../../types";
 import { TASK_LABELS, formatCountdown, resultLabel, taskPreview } from "../../lib/automationForm";
 import { labelStyle } from "./styles";
@@ -39,6 +40,8 @@ export default function RunningTasks({ serviceId, tasks, now }: RunningTasksProp
 
 function TaskRow({ task, now }: { task: AutomationTask; now: number }) {
   const failure = resultLabel(task.lastResult);
+  // A missed or unsent scheduled message only stays to explain itself.
+  const action = isDormantTask(task) ? "Dismiss" : "Stop";
   return (
     <div
       className="flex items-center rounded-lg"
@@ -83,10 +86,14 @@ function TaskRow({ task, now }: { task: AutomationTask; now: number }) {
         onClick={() => window.electronAPI.messengerAutomation.stop(task.id)}
         className="flex items-center justify-center rounded hover:bg-sidebar-hover transition-colors shrink-0"
         style={{ width: 24, height: 24, color: "#f38ba8" }}
-        aria-label="Stop"
-        title="Stop"
+        aria-label={action}
+        title={action}
       >
-        <IoStopCircleOutline size={16} />
+        {action === "Dismiss" ? (
+          <IoCloseCircleOutline size={16} />
+        ) : (
+          <IoStopCircleOutline size={16} />
+        )}
       </button>
     </div>
   );

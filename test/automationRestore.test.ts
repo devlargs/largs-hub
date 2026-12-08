@@ -8,6 +8,7 @@ import {
   planTaskRestore,
   restorableTasks,
 } from "../electron/automationRestore";
+import { isDormantTask } from "../electron/shared/automationTask";
 import type { AutomationTask, TaskSpec } from "../electron/shared/types";
 
 const NOW = 1_700_000_000_000;
@@ -87,7 +88,17 @@ describe("planTaskRestore", () => {
   });
 
   it("drops a one-shot with no fire time at all", () => {
-    expect(planTaskRestore(task({ nextFireAt: null }), NOW).action).toBe("drop");
+    expect(planTaskRestore(task({ nextFireAt: null }), NOW)).toEqual({
+      action: "drop",
+      reason: MISSED_RESULT,
+    });
+  });
+
+  it("keeps the reason of a message already given up on", () => {
+    expect(planTaskRestore(task({ nextFireAt: null, lastResult: "not-sent" }), NOW)).toEqual({
+      action: "drop",
+      reason: "not-sent",
+    });
   });
 
   it("honours a custom grace window", () => {
@@ -152,5 +163,16 @@ describe("isAutoStopStillArmed", () => {
     expect(isAutoStopStillArmed(undefined, NOW)).toBe(false);
     expect(isAutoStopStillArmed("later", NOW)).toBe(false);
     expect(isAutoStopStillArmed(NaN, NOW)).toBe(false);
+  });
+});
+
+describe("isDormantTask", () => {
+  it("is a scheduled message with no fire time left", () => {
+    expect(isDormantTask(task({ nextFireAt: null }))).toBe(true);
+    expect(isDormantTask(task())).toBe(false);
+  });
+
+  it("never counts a looping task, even between fires", () => {
+    expect(isDormantTask(task({ spec: interval, nextFireAt: null }))).toBe(false);
   });
 });

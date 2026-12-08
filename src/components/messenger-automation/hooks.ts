@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AutoStopState } from "../../types";
-import { NOTICE_LABELS, missedMessage } from "../../lib/automationForm";
+import { NOTICE_LABELS } from "../../lib/automationForm";
 
 // The panel takes the right share of a split with the service view. Main owns
 // that calculation (electron/automationLayout.ts) and pushes the width here, so
@@ -44,17 +44,8 @@ export function useAutomationNotices(serviceId: string, report: (text: string) =
     );
     return unsubscribe;
   }, [serviceId, report]);
-
-  // A scheduled send whose moment passed while the app was closed is not
-  // restored — say so instead of showing an unexplained empty list (issue #75).
-  useEffect(() => {
-    const unsubscribe = window.electronAPI?.messengerAutomation.onMissed((missedTasks) => {
-      const mine = missedTasks.filter((t) => t.serviceId === serviceId);
-      if (mine.length === 0) return;
-      report(missedMessage(mine.length));
-    });
-    return unsubscribe;
-  }, [serviceId, report]);
+  // A scheduled send missed while the app was closed needs no notice here: it
+  // stays in the task list with its reason until dismissed (issue #178).
 }
 
 // The auto-stop lives in the main process (it must survive this panel being

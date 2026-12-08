@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **A scheduled message missed while the app was closed now says so.** When Largs Hub starts more than an hour after a Messenger or WhatsApp "Send at a time" message was due, it still doesn't send it, but the message no longer disappears without a word. It stays in that service's automation task list as "Missed while the app was closed — not sent" until you click Dismiss, even after another restart. A listed missed or unsent message doesn't count as running automation, so it doesn't keep the service from hibernating. Applies on Windows and macOS.
 
 ## [0.1.120] (2026-12-08)
 - **A scheduled message that can't be sent at its time is no longer silently dropped.** A Messenger or WhatsApp "Send at a time" task used to disappear from the running list when its time came even if nothing was sent (no conversation open, no send button, or the service's page not loaded). It now stays in the list showing why, such as "Chat input not found — open a conversation" or "Waiting for the service to load" (the page is loaded in the background), and tries again every 15 seconds. If it still can't be sent an hour after its time, it stays listed as "Not sent" until you stop it. Applies on Windows and macOS.

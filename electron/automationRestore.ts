@@ -22,7 +22,7 @@ export type RestorePlan =
   | { action: "rearm"; delayMs: number }
   /** Overdue but inside the grace window — send it now. */
   | { action: "fire-now" }
-  /** Long overdue; keep it listed with an explanation instead of firing. */
+  /** Long overdue; keep it listed, never firing, with the reason (issue #178). */
   | { action: "drop"; reason: string };
 
 /** Repeating types get a fresh delay rather than resuming a stale countdown. */
@@ -54,7 +54,9 @@ export function planTaskRestore(
 ): RestorePlan {
   if (isLoopingSpec(task.spec)) return { action: "rearm", delayMs: 0 };
 
-  if (task.nextFireAt === null) return { action: "drop", reason: MISSED_RESULT };
+  // Already given up on (not sent, or missed at an earlier launch): keep its
+  // own reason rather than relabelling a "not sent" message as missed.
+  if (task.nextFireAt === null) return { action: "drop", reason: task.lastResult ?? MISSED_RESULT };
 
   const remaining = task.nextFireAt - now;
   if (remaining > 0) return { action: "rearm", delayMs: remaining };

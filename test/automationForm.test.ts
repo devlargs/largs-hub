@@ -8,7 +8,6 @@ import {
   formatCountdown,
   helperText,
   intervalMin,
-  missedMessage,
   needsInterval,
   needsMessage,
   resultLabel,
@@ -18,6 +17,7 @@ import {
 } from "../src/lib/automationForm";
 import { WAITING_FOR_VIEW } from "../electron/automationLiveness";
 import { NOT_SENT_RESULT } from "../electron/messengerAutomation/scheduledSend";
+import { MISSED_RESULT } from "../electron/automationRestore";
 import type { MessageListGroup } from "../electron/shared/types";
 
 const form = (overrides: Partial<AutomationForm> = {}): AutomationForm => ({
@@ -152,9 +152,8 @@ describe("status text", () => {
     );
   });
 
-  it("counts missed messages", () => {
-    expect(missedMessage(1)).toBe("A scheduled message was missed while the app was closed");
-    expect(missedMessage(3)).toBe("3 scheduled messages were missed while the app was closed");
+  it("labels a scheduled message missed while the app was closed", () => {
+    expect(resultLabel(MISSED_RESULT)).toBe("Missed while the app was closed — not sent");
   });
 });
 

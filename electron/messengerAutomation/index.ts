@@ -14,6 +14,7 @@ import {
   setAutomationDeps,
   tasks,
 } from "./runtime";
+import { isDormantTask } from "../shared/automationTask";
 import { validateAutoStopMinutes, validateSpec } from "./validation";
 import { buildSendScript } from "./sendScripts";
 import {
@@ -224,15 +225,20 @@ export function stopAutomationForService(serviceId: string): void {
 /**
  * Whether a service has scheduled or running automation. Hibernation asks
  * before tearing a view down, since destroying it stops every task (issue #76).
+ * A dormant scheduled message (missed or not sent, listed only to explain
+ * why) doesn't count: it will never fire.
  */
 export function hasAutomationForService(serviceId: string): boolean {
   for (const task of tasks.values()) {
-    if (task.serviceId === serviceId) return true;
+    if (task.serviceId === serviceId && !isDormantTask(task)) return true;
   }
   return false;
 }
 
 /** Whether any service has scheduled or running automation (issue #73). */
 export function hasAnyAutomation(): boolean {
-  return tasks.size > 0;
+  for (const task of tasks.values()) {
+    if (!isDormantTask(task)) return true;
+  }
+  return false;
 }
