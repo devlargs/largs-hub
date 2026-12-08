@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.124] (2026-12-08)
 - **The floating YouTube player now stays inside the app.** It used to be the system picture-in-picture window, which floated on top of every app on your desktop and could sit outside the Largs Hub window. It is now a small player in the bottom-right corner of the app, above whatever service or Home is on screen, that you can drag anywhere inside the service area but never out of it. It follows the window when you resize it, hides while a dialog such as Settings is open, and goes away with the window when you minimize it or switch to another app. Hover it for **Back to YouTube** and close, and click the video to pause or play. Applies on Windows and macOS.
 - **Three questions parked as OpenSpec proposals.** Whether the "used on another computer" lock screen should offer the update check, what find and zoom should do on internal pages, and how spell-check should work (English (US) on Windows, the system languages on macOS) are saved under `openspec/changes/` to decide later. The specs now also record that Windows on Arm gets the same installer as other Windows computers and that every new service starts signed in to Google. Nothing changes in the app on Windows or macOS.
 - **Corrected three descriptions.** Settings → Account now says uploaded icons sync with your account (only the window's position stays on each computer), the retired Note Taker page points to the **Home** button at the top of the sidebar instead of a "+" button that doesn't exist, and the README says a Google Messages sidebar icon is also marked when the phone isn't reachable. Applies on Windows and macOS.
