@@ -16,7 +16,12 @@ import { stopAutomationForService } from "../messengerAutomation";
 import { isFromApp } from "../appOrigin";
 import { passcodeVault } from "../passcodes";
 import { seedGoogleLogin } from "../googleLoginShare";
-import { lastActiveServiceId, reorderServices, withAddedService } from "../serviceList";
+import {
+  lastActiveServiceId,
+  reorderServices,
+  withAddedService,
+  withUpdatedService,
+} from "../serviceList";
 import { toggleEnabled, toggleMute, toggleNotifications, unhideService } from "./serviceToggles";
 import { registerServiceNavigationIpc } from "./serviceNavigation";
 import { clearAutomationPrefs } from "./automationPrefs";
@@ -115,7 +120,8 @@ export function registerServicesIpc(deps: ServicesIpcDeps) {
     const updated = sanitizeService(rawUpdated);
     if (!updated) return store.get("services");
     const old = store.get("services").find((s) => s.id === updated.id);
-    const services = store.get("services").map((s) => (s.id === updated.id ? updated : s));
+    const services = withUpdatedService(store.get("services"), updated);
+    if (!services) return store.get("services");
     store.set("services", services);
 
     // If the URL changed, destroy the old view so it gets recreated with the new URL

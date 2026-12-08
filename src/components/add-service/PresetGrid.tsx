@@ -7,6 +7,8 @@ interface PresetGridProps {
   onSearchChange: (search: string) => void;
   presets: ServicePreset[];
   selectedIndex: number | null;
+  // Presets that can't be added again (YouTube, once it's in the workspace)
+  unavailable: Set<string>;
   onSelect: (index: number) => void;
   onCustom: () => void;
 }
@@ -17,6 +19,7 @@ export default function PresetGrid({
   onSearchChange,
   presets,
   selectedIndex,
+  unavailable,
   onSelect,
   onCustom,
 }: PresetGridProps) {
@@ -64,13 +67,16 @@ export default function PresetGrid({
         style={{ gap: "20px 16px", marginBottom: 28, minHeight: 0 }}
       >
         {presets.map((preset, i) => {
-          const selected = selectedIndex === i;
+          const disabled = unavailable.has(preset.name);
+          const selected = !disabled && selectedIndex === i;
           return (
             <button
               key={preset.name}
               onClick={() => onSelect(i)}
-              className="flex flex-col items-center cursor-pointer group"
-              style={{ gap: 10 }}
+              disabled={disabled}
+              title={disabled ? `${preset.name} is already in your workspace` : undefined}
+              className={`flex flex-col items-center group ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
+              style={{ gap: 10, opacity: disabled ? 0.4 : 1 }}
             >
               <div
                 className="flex items-center justify-center rounded-2xl transition-colors"
@@ -96,7 +102,7 @@ export default function PresetGrid({
                   color: selected ? "var(--text-primary)" : "var(--text-muted)",
                 }}
               >
-                {preset.name}
+                {disabled ? "Already added" : preset.name}
               </span>
             </button>
           );

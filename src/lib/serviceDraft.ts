@@ -1,4 +1,5 @@
 import { InternalServiceType, Service, TASKS_URL } from "../types";
+import { hasOtherYouTube, isYouTubeUrl } from "@shared/youtube";
 import { normalizeServiceUrl } from "./serviceUrl";
 import { sortByName } from "./serviceOrder";
 
@@ -40,6 +41,19 @@ export function filterPresets(search: string): ServicePreset[] {
 
 export const URL_ERROR = "Enter a web address like https://example.com";
 
+// The workspace holds one YouTube service (main refuses a second as well,
+// serviceList.ts), since its video is what the floating player shows.
+export const YOUTUBE_EXISTS_ERROR = "YouTube is already in your workspace";
+
+/** Presets that can't be added again: YouTube, once the workspace has it. */
+export function unavailablePresets(services: { id: string; url: string }[]): Set<string> {
+  return new Set(
+    hasOtherYouTube(services)
+      ? POPULAR_SERVICES.filter((p) => isYouTubeUrl(p.url)).map((p) => p.name)
+      : [],
+  );
+}
+
 const NEW_SERVICE_COLOR = "#06b6d4";
 
 // "edit" changes an existing service, "custom" adds one from the name/URL/icon
@@ -53,6 +67,8 @@ export interface ServiceDraft {
   url: string;
   icon: string;
   preset: ServicePreset | null;
+  // The services already in the workspace, for the one-YouTube rule
+  existing?: Service[];
 }
 
 // The service to submit, or why not. A failure without an error has nothing
@@ -68,10 +84,18 @@ export function canConfirmDraft(draft: Omit<ServiceDraft, "editingService" | "ic
 export function resolveDraft(draft: ServiceDraft, newId: () => string): DraftResult {
   const { mode, editingService, icon } = draft;
   const name = draft.name.trim();
+  const existing = draft.existing ?? [];
+  // Same rule as main: only a URL that newly points at YouTube is refused, so
+  // the YouTube service itself (or an older pair of them) stays editable.
+  const secondYouTube = (url: string) =>
+    isYouTubeUrl(url) &&
+    !isYouTubeUrl(editingService?.url) &&
+    hasOtherYouTube(existing, editingService?.id);
 
   if (mode === "custom") {
     const url = normalizeServiceUrl(draft.url);
     if (!name || !url) return { ok: false, error: URL_ERROR };
+    if (secondYouTube(url)) return { ok: false, error: YOUTUBE_EXISTS_ERROR };
     return {
       ok: true,
       service: { id: newId(), name, url, icon, color: NEW_SERVICE_COLOR, notificationCount: 0 },
@@ -85,6 +109,7 @@ export function resolveDraft(draft: ServiceDraft, newId: () => string): DraftRes
     // The main process would reject this and hand back the unchanged list,
     // which the renderer can't tell apart from a successful save (#78)
     if (!url) return { ok: false, error: URL_ERROR };
+    if (secondYouTube(url)) return { ok: false, error: YOUTUBE_EXISTS_ERROR };
     // Never fall back to the old icon: after Remove it's the built-in icon for
     // the name, or empty.
     return { ok: true, service: { ...editingService, name, url, icon } };
@@ -92,6 +117,8 @@ export function resolveDraft(draft: ServiceDraft, newId: () => string): DraftRes
 
   const { preset } = draft;
   if (!preset) return { ok: false };
+  // The grid disables the tile; this covers a list that changed under it
+  if (secondYouTube(preset.url)) return { ok: false };
   return {
     ok: true,
     service: {

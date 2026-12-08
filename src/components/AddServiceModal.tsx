@@ -2,7 +2,13 @@ import { useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Service } from "../types";
 import { serviceNameFromUrl } from "../lib/serviceUrl";
-import { DraftMode, canConfirmDraft, filterPresets, resolveDraft } from "../lib/serviceDraft";
+import {
+  DraftMode,
+  canConfirmDraft,
+  filterPresets,
+  resolveDraft,
+  unavailablePresets,
+} from "../lib/serviceDraft";
 import Modal from "./ui/Modal";
 import IconCropper from "./IconCropper";
 import { useServiceIcon } from "./add-service/useServiceIcon";
@@ -11,12 +17,15 @@ import PresetGrid from "./add-service/PresetGrid";
 
 interface AddServiceModalProps {
   editingService: Service | null;
+  // The workspace's services, for presets that can't be added twice (YouTube)
+  services: Service[];
   onSubmit: (service: Service) => void;
   onClose: () => void;
 }
 
 export default function AddServiceModal({
   editingService,
+  services,
   onSubmit,
   onClose,
 }: AddServiceModalProps) {
@@ -37,7 +46,9 @@ export default function AddServiceModal({
 
   const filtered = filterPresets(search);
   const mode: DraftMode = isEditing ? "edit" : customMode ? "custom" : "preset";
-  const preset = selectedIndex !== null ? (filtered[selectedIndex] ?? null) : null;
+  const unavailable = unavailablePresets(services);
+  const picked = selectedIndex !== null ? (filtered[selectedIndex] ?? null) : null;
+  const preset = picked && !unavailable.has(picked.name) ? picked : null;
 
   // Typing "app.slack.com" should not also mean typing "Slack" — derive a
   // reasonable name from the host until the name field is touched.
@@ -60,7 +71,15 @@ export default function AddServiceModal({
 
   const handleConfirm = () => {
     const result = resolveDraft(
-      { mode, editingService, name: editName, url: editUrl, icon: iconState.icon, preset },
+      {
+        mode,
+        editingService,
+        name: editName,
+        url: editUrl,
+        icon: iconState.icon,
+        preset,
+        existing: services,
+      },
       uuidv4,
     );
     if (!result.ok) {
@@ -129,6 +148,7 @@ export default function AddServiceModal({
                 }}
                 presets={filtered}
                 selectedIndex={selectedIndex}
+                unavailable={unavailable}
                 onSelect={setSelectedIndex}
                 onCustom={handleCustom}
               />

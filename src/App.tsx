@@ -250,6 +250,7 @@ function App() {
       {showAddModal && (
         <AddServiceModal
           editingService={editingService}
+          services={services}
           onSubmit={editingService ? handleUpdateService : handleAddService}
           onClose={() => {
             setShowAddModal(false);
