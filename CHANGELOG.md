@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.125] (2026-12-08)
 - **The tray icon stays the Largs Hub icon when you have unread messages.** With **Close to tray** or **Minimize to tray** on, any unread message replaced the tray icon with a plain red circle and a number, so you couldn't tell which app it was. On Windows the icon now stays the app icon and gets a red dot in its corner (the count is in the tooltip, the tray menu and the taskbar button). On macOS the menu-bar icon is now a proper menu-bar icon that follows light and dark menu bars, sharp on Retina screens, with the unread count shown next to it. Applies on Windows and macOS.
 - **Clicking the menu-bar icon on a Mac now brings the window back.** With **Close to tray** or **Minimize to tray** on, a left click on the Largs Hub icon in the macOS menu bar opened its menu instead of showing the window, because macOS opens a menu attached to the icon on any click. A click now restores and focuses the window, as it does on Windows, and the menu (Show/Hide window, your services, Quit) opens on a right-click or Ctrl-click, with the current unread counts. Windows is unchanged: click to show the window, right-click for the menu.
 - **Launch at startup now shows whether the system will really open Largs Hub.** The toggle showed the last value Largs Hub saved, so a login item removed or turned off in Windows settings, Task Manager or macOS Login Items still showed on, and so did one that failed to register. It now reads the login item from Windows or macOS each time Settings opens, and after you change it, shows what the system ended up with. An installed Windows build also no longer puts back a startup entry you removed in Windows settings the next time you open it. Applies on Windows and macOS.
