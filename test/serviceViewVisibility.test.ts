@@ -85,6 +85,7 @@ let mainWindow: {
   };
 };
 let uiFocus: ReturnType<typeof vi.fn>;
+let closeLinkPreview: ReturnType<typeof vi.fn<() => void>>;
 
 const viewOf = (id: string) => created.get(id)!;
 const ranScript = (view: FakeView, script: string) =>
@@ -102,10 +103,12 @@ beforeEach(() => {
     contentView: { addChildView: vi.fn(), removeChildView: vi.fn() },
   };
   uiFocus = vi.fn();
+  closeLinkPreview = vi.fn<() => void>();
   initServiceViews({
     getMainWindow: () => mainWindow as never,
     getUiView: () => ({ webContents: { focus: uiFocus, send: vi.fn() } }) as never,
     openLinkPreview: () => undefined,
+    closeLinkPreview,
     onKeyInput: () => undefined,
   });
 });
@@ -163,6 +166,7 @@ describe("showService", () => {
       getMainWindow: () => null,
       getUiView: () => null,
       openLinkPreview: () => undefined,
+      closeLinkPreview: () => undefined,
       onKeyInput: () => undefined,
     });
     visibility.showService("a");
@@ -214,6 +218,15 @@ describe("suppression while locked", () => {
       quietNotificationsScript(false),
       true,
     );
+  });
+
+  // Issue #171: the preview is a native view above the app, so it would stay
+  // on top of the lock screen.
+  it("closes an open link preview on lock and leaves it closed on unlock", () => {
+    visibility.setViewsSuppressed(true);
+    expect(closeLinkPreview).toHaveBeenCalledTimes(1);
+    visibility.setViewsSuppressed(false);
+    expect(closeLinkPreview).toHaveBeenCalledTimes(1);
   });
 
   it("lets modals hide and restore the view while unlocked", () => {

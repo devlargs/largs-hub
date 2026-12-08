@@ -32,6 +32,8 @@ export function setViewsSuppressed(suppressed: boolean) {
   viewState.viewsSuppressed = suppressed;
   // A floating YouTube player would show the video on top of the lock screen
   if (suppressed) exitAllFloatingVideos();
+  // So would an open link preview, a native view above the app (issue #171)
+  if (suppressed) getDeps()?.closeLinkPreview();
   setActiveViewVisible(!suppressed);
   // Nothing behind the lock screen may chime either
   applySoundToAllViews();

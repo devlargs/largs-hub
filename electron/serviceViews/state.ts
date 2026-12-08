@@ -8,6 +8,8 @@ export interface ServiceViewDeps {
   getMainWindow(): BrowserWindow | null;
   getUiView(): WebContentsView | null;
   openLinkPreview(url: string): void;
+  // Locking closes the preview: it's a native view drawn above the lock screen
+  closeLinkPreview(): void;
   // Every key a service view sees, for the Ctrl shortcut hints
   onKeyInput(input: Electron.Input): void;
 }

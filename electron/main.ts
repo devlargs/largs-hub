@@ -38,6 +38,7 @@ import {
   getMainWindow,
   getUiView,
   openLinkPreview,
+  closeLinkPreview,
   registerWindowIpc,
   shortcutHints,
 } from "./window";
@@ -78,6 +79,7 @@ initServiceViews({
   getMainWindow,
   getUiView,
   openLinkPreview,
+  closeLinkPreview,
   onKeyInput: (input) => shortcutHints.handleInput(input),
 });
 

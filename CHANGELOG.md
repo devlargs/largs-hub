@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Locking the workspace closes an open link preview.** A **View Link** preview used to stay on screen, and usable, on top of the lock screen when the workspace locked (lock button, computer lock, the minimized timer, or the account being used on another computer). Locking now closes it, as it already closes the floating YouTube player. Applies on Windows and macOS.
 - **A year in a page title is no longer an unread count.** Only a number in brackets at the start of a service's page title, like "(3) Inbox", counts as unread now. A YouTube video called "Song (2019)" used to give the service a 99+ badge and add 2019 to the taskbar (Windows), Dock (macOS) and tray totals. Gmail's own "Inbox (3)" title still works when its server count isn't available. Applies on Windows and macOS.
 - **OpenSpec is set up for the project.** Contributors can now plan changes as spec updates with [OpenSpec](https://github.com/Fission-AI/OpenSpec) (`openspec/`), with the project's stack, commands and rules written into its config. Nothing changes in the app on Windows or macOS.
 - **Baseline specs for what the app does today.** `openspec/specs/` now describes the app's current behaviour in 16 areas (services, sessions, badges, page tools, the floating player, hibernation, privacy, the workspace lock, passcodes, downloads, automation, accounts and sync, updates, the window, the tray and debug mode), so future changes can be planned against them. Nothing changes in the app on Windows or macOS.
