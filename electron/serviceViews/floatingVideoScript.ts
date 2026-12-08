@@ -8,8 +8,10 @@
 // Its "back to tab" button isn't reported to Electron, and a page can't hide
 // it. What the page does see is the two buttons ending differently: the close
 // (X) button pauses the video, "back to tab" leaves it playing. So the script
-// watches the player close and, when the video is still playing afterwards,
-// reports it with a console.debug line carrying a per-float random token, the
+// watches the player close and reports which one it was with a console.debug
+// line carrying a per-float random token (the token alone for "back to tab",
+// the token plus PLAYER_CLOSED_SUFFIX for the close button, so main can end
+// the float and let the service throttle and hibernate again), the
 // way passcodeOfferScript.ts reports a login field. It runs in an isolated
 // world, so the page can't read the token or its console line.
 
@@ -20,6 +22,9 @@ export const FLOATING_VIDEO_WORLD_ID = 1208;
 // How long after the player closes to look at the video. The close button's
 // pause lands just after the leavepictureinpicture event, not before it.
 export const BACK_TO_TAB_SETTLE_MS = 300;
+
+// Appended to the token when the player was closed with its close button
+const PLAYER_CLOSED_SUFFIX = ":closed";
 
 /**
  * Floats the page's playing video. Resolves true when the video is floating
@@ -43,6 +48,7 @@ export function buildFloatVideoScript(token: string): string {
     () => {
       setTimeout(() => {
         if (!video.paused && !video.ended) console.debug(TOKEN);
+        else console.debug(TOKEN + ${JSON.stringify(PLAYER_CLOSED_SUFFIX)});
       }, ${BACK_TO_TAB_SETTLE_MS});
     },
     { once: true },
@@ -62,4 +68,9 @@ export const EXIT_FLOAT_SCRIPT = `
 /** Whether a console line from the view is this float's "back to tab" report. */
 export function isBackToTabMessage(message: unknown, token: string | undefined): boolean {
   return typeof message === "string" && !!token && message === token;
+}
+
+/** Whether a console line from the view is this float's "closed with X" report. */
+export function isPlayerClosedMessage(message: unknown, token: string | undefined): boolean {
+  return typeof message === "string" && !!token && message === token + PLAYER_CLOSED_SUFFIX;
 }

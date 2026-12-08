@@ -9,6 +9,7 @@ import {
   FLOATING_VIDEO_WORLD_ID,
   buildFloatVideoScript,
   isBackToTabMessage,
+  isPlayerClosedMessage,
 } from "./floatingVideoScript";
 
 // The floating YouTube player: leave a YouTube service while its video plays
@@ -17,7 +18,7 @@ import {
 // YouTube (or the player's "back to tab" button) puts it back in the page; the
 // workspace lock closes it. The page scripts live in floatingVideoScript.ts.
 
-// Views whose console we already listen to for the "back to tab" report
+// Views whose console we already listen to for the player's close reports
 const listening = new WeakSet<WebContents>();
 
 function isYouTubeService(serviceId: string): boolean {
@@ -33,7 +34,7 @@ export function floatVideoIfPlaying(serviceId: string, view: WebContentsView) {
   const contents = view.webContents;
   if (contents.isDestroyed() || viewState.viewsSuppressed) return;
   if (!isYouTubeService(serviceId) || !isYouTubeUrl(contents.getURL())) return;
-  listenForBackToTab(serviceId, contents);
+  listenForPlayerClose(serviceId, contents);
 
   const token = `__largs_float_${randomUUID()}__`;
   floatingVideos.set(serviceId, token);
@@ -89,13 +90,21 @@ function exitFloat(contents: WebContents) {
     .catch(() => {});
 }
 
-// "Back to tab" in the player: switch the app to this YouTube service, the
-// way a sidebar click would, and bring the window forward.
-function listenForBackToTab(serviceId: string, contents: WebContents) {
+// The player closing. "Back to tab": switch the app to this YouTube service,
+// the way a sidebar click would, and bring the window forward. The close
+// button: just end the float.
+function listenForPlayerClose(serviceId: string, contents: WebContents) {
   if (listening.has(contents)) return;
   listening.add(contents);
   contents.on("console-message", (details) => {
-    if (!isBackToTabMessage(details.message, floatingVideos.get(serviceId))) return;
+    const token = floatingVideos.get(serviceId);
+    // Closed with X: the video is paused, so end the float (the service goes
+    // back to being throttled and can hibernate) and stay where the user is
+    if (isPlayerClosedMessage(details.message, token)) {
+      clearFloat(serviceId);
+      return;
+    }
+    if (!isBackToTabMessage(details.message, token)) return;
     clearFloat(serviceId);
     if (viewState.viewsSuppressed || viewState.activeServiceId === serviceId) return;
     const deps = getDeps();

@@ -5,6 +5,7 @@ import {
   FLOATING_VIDEO_WORLD_ID,
   buildFloatVideoScript,
   isBackToTabMessage,
+  isPlayerClosedMessage,
 } from "../electron/serviceViews/floatingVideoScript";
 import { PASSCODE_OFFER_WORLD_ID } from "../electron/serviceViews/passcodeOfferScript";
 
@@ -24,6 +25,10 @@ describe("floating video scripts", () => {
     expect(script).toContain(`const TOKEN = "${TOKEN}";`);
     expect(script).toContain(`}, ${BACK_TO_TAB_SETTLE_MS});`);
     expect(script).toContain("if (!video.paused && !video.ended) console.debug(TOKEN);");
+  });
+
+  it("reports the close button too, so the float ends when the player is closed", () => {
+    expect(buildFloatVideoScript(TOKEN)).toContain('else console.debug(TOKEN + ":closed");');
   });
 
   it("can't be broken out of by a token with quotes", () => {
@@ -59,5 +64,23 @@ describe("isBackToTabMessage", () => {
     expect(isBackToTabMessage("tok", undefined)).toBe(false);
     expect(isBackToTabMessage("", "")).toBe(false);
     expect(isBackToTabMessage(42, "tok")).toBe(false);
+  });
+});
+
+describe("isPlayerClosedMessage", () => {
+  it("accepts exactly the current float's close line", () => {
+    expect(isPlayerClosedMessage("tok:closed", "tok")).toBe(true);
+  });
+
+  it("never mistakes back to tab for a close, or a close for back to tab", () => {
+    expect(isPlayerClosedMessage("tok", "tok")).toBe(false);
+    expect(isBackToTabMessage("tok:closed", "tok")).toBe(false);
+  });
+
+  it("ignores other lines and a float that is over", () => {
+    expect(isPlayerClosedMessage("other:closed", "tok")).toBe(false);
+    expect(isPlayerClosedMessage("tok:closed", undefined)).toBe(false);
+    expect(isPlayerClosedMessage(":closed", "")).toBe(false);
+    expect(isPlayerClosedMessage(42, "tok")).toBe(false);
   });
 });

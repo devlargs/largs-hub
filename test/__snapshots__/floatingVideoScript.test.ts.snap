@@ -18,6 +18,7 @@ exports[`floating video scripts > matches snapshots 1`] = `
     () => {
       setTimeout(() => {
         if (!video.paused && !video.ended) console.debug(TOKEN);
+        else console.debug(TOKEN + ":closed");
       }, 300);
     },
     { once: true },

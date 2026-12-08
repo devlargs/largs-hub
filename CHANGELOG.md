@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Closing the floating YouTube player lets YouTube rest again.** Closing the player with its X button paused the video, but the app kept treating YouTube as floating, so its hidden, paused page kept running at full speed and was never unloaded by **Hibernate inactive services** until you opened YouTube again or locked the workspace. Closing the player now ends the float: YouTube is slowed down in the background and hibernates when idle like any other service. Applies on Windows and macOS.
 
 ## [0.1.122] (2026-12-08)
 - **Hibernation no longer hangs up a call.** With **Hibernate inactive services** on, a Messenger or Facebook service you'd switched away from could be unloaded while you were still talking in its call window, which closed the window and ended the call. A service with its call window open now counts as busy and stays loaded; once the call window closes it can be unloaded at the next check as usual. Applies on Windows and macOS.
