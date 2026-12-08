@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   authErrorMessage,
   GENERIC_AUTH_ERROR,
+  RESET_SENT_MESSAGE,
+  resetOutcome,
   validateEmail,
   validateSignIn,
   validateSignUp,
@@ -77,5 +79,41 @@ describe("readFirebaseConfig", () => {
     expect(readFirebaseConfig({})).toBeNull();
     expect(readFirebaseConfig({ ...env, VITE_FIREBASE_APP_ID: "" })).toBeNull();
     expect(readFirebaseConfig({ ...env, VITE_FIREBASE_API_KEY: "  " })).toBeNull();
+  });
+});
+
+describe("resetOutcome", () => {
+  const err = (code: string) => ({ code });
+
+  it("hides a missing or disabled account behind the neutral message", () => {
+    for (const code of ["auth/user-not-found", "auth/user-disabled"]) {
+      expect(resetOutcome(err(code))).toEqual({ ok: true, message: RESET_SENT_MESSAGE });
+    }
+  });
+
+  it("shows rate limiting as an error", () => {
+    expect(resetOutcome(err("auth/too-many-requests"))).toEqual({
+      ok: false,
+      error: "Too many attempts. Try again in a few minutes.",
+    });
+  });
+
+  it("shows a bad address and a network failure as errors", () => {
+    expect(resetOutcome(err("auth/invalid-email"))).toEqual({
+      ok: false,
+      error: "That email doesn't look right.",
+    });
+    expect(resetOutcome(err("auth/network-request-failed"))).toEqual({
+      ok: false,
+      error: "Can't reach the server. Check your connection.",
+    });
+  });
+
+  it("shows an unrecognised error as the generic error", () => {
+    expect(resetOutcome(err("auth/internal-error"))).toEqual({
+      ok: false,
+      error: GENERIC_AUTH_ERROR,
+    });
+    expect(resetOutcome(new Error("boom"))).toEqual({ ok: false, error: GENERIC_AUTH_ERROR });
   });
 });

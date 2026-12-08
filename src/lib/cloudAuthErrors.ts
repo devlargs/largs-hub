@@ -53,3 +53,18 @@ export function authErrorMessage(error: unknown): string {
   const code = authErrorCode(error);
   return (code && MESSAGES[code]) || GENERIC_AUTH_ERROR;
 }
+
+// Failures that would tell a stranger whether an email has an account. A reset
+// that fails with one of these reads like a success; any other failure (rate
+// limiting, a bad address, the network, anything unexpected) is an error, since
+// no email was sent and saying nothing about it reveals no account.
+const HIDDEN_RESET_FAILURES = new Set(["auth/user-not-found", "auth/user-disabled"]);
+
+export type ResetResult = { ok: true; message: string } | { ok: false; error: string };
+
+/** What the Forgot password form shows for a failed reset request. */
+export function resetOutcome(error: unknown): ResetResult {
+  const code = authErrorCode(error);
+  if (code && HIDDEN_RESET_FAILURES.has(code)) return { ok: true, message: RESET_SENT_MESSAGE };
+  return { ok: false, error: authErrorMessage(error) };
+}

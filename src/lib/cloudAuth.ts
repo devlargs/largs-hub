@@ -9,6 +9,7 @@ import {
   authErrorMessage,
   GENERIC_AUTH_ERROR,
   RESET_SENT_MESSAGE,
+  resetOutcome,
   validateEmail,
   validateSignIn,
   validateSignUp,
@@ -71,17 +72,23 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   );
 }
 
-// Always the same answer, whether or not the account exists (Firebase's email
-// enumeration protection hides that anyway). Only a bad address or a network
-// failure shows as an error.
+// The same answer whether or not the account exists (resetOutcome hides "no
+// such account"), but a reset that was refused for any other reason, such as
+// too many attempts, is shown as the error it is: no email is on its way.
 export async function sendReset(email: string): Promise<AuthResult & { message?: string }> {
   const invalid = validateEmail(email);
   if (invalid) return { ok: false, error: invalid };
-  const result = await attempt(() => sendPasswordResetEmail(getFirebase().auth, email.trim()));
-  if (!result.ok && result.error !== "Can't reach the server. Check your connection.") {
+  try {
+    await sendPasswordResetEmail(getFirebase().auth, email.trim());
     return { ok: true, message: RESET_SENT_MESSAGE };
+  } catch (error) {
+    const result = resetOutcome(error);
+    // The code only, never the error object (it can carry the email).
+    if (!result.ok && result.error === GENERIC_AUTH_ERROR) {
+      console.warn("[account] Reset error:", authErrorCode(error));
+    }
+    return result;
   }
-  return result.ok ? { ok: true, message: RESET_SENT_MESSAGE } : result;
 }
 
 export async function signOutEverywhereLocal(): Promise<AuthResult> {

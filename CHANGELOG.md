@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **A refused password reset no longer says a link is on its way.** When Firebase turns down a **Forgot password** request for a reason other than the email having no account, such as too many attempts, Settings → Account now shows the error (for example "Too many attempts. Try again in a few minutes.") instead of telling you a reset link is coming. An email with no account still gets the same neutral message, so the form never reveals who has an account. Applies on Windows and macOS.
 
 ## [0.1.119] (2026-12-08)
 - **A failed update check no longer says "Up to date".** When the check can't reach GitHub (no connection, a GitHub error or its rate limit), Settings → Updates and the lock screen now read "Unable to check for updates" instead of telling you you're current. A failed download or install (a lost connection, a checksum mismatch) now reads "Update failed to download or install" instead of blaming the check. Applies on Windows and macOS.
