@@ -35,7 +35,9 @@ export function automationPlatformFor(url: string): AutomationPlatform | null {
   } catch {
     return null;
   }
-  if (host.includes("messenger")) return "messenger";
+  // Exact domain or subdomain only: a substring match would hand Messenger's
+  // page scripts to lookalikes such as notmessenger.example.com.
+  if (host === "messenger.com" || host.endsWith(".messenger.com")) return "messenger";
   if (host === "whatsapp.com" || host.endsWith(".whatsapp.com")) return "whatsapp";
   return null;
 }

@@ -18,6 +18,15 @@ describe("automationPlatformFor", () => {
     expect(automationPlatformFor("https://mail.google.com/whatsapp")).toBeNull();
     expect(automationPlatformFor("not a url")).toBeNull();
   });
+
+  it("matches Messenger only on messenger.com and its subdomains", () => {
+    expect(automationPlatformFor("https://messenger.com")).toBe("messenger");
+    expect(automationPlatformFor("https://WWW.Messenger.com/t/1")).toBe("messenger");
+    expect(automationPlatformFor("https://notmessenger.example.com")).toBeNull();
+    expect(automationPlatformFor("https://messenger.example.org")).toBeNull();
+    expect(automationPlatformFor("https://messenger.com.example.org")).toBeNull();
+    expect(automationPlatformFor("https://evilmessenger.com")).toBeNull();
+  });
 });
 
 describe("platformSupports", () => {

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Only Messenger itself gets Messenger automation.** Any service whose address merely contained "messenger", such as a custom service on `notmessenger.example.com`, was offered the Automation button and panel, and its tasks injected Messenger's scripts into that site. Automation is now offered only on `messenger.com` and its subdomains, the same way WhatsApp only matches `whatsapp.com`. Applies on Windows and macOS.
 
 ## [0.1.121] (2026-12-08)
 - **The download alert now names the file as it was saved.** With a download folder set, a file that would overwrite one already there is saved as, for example, "report (1).pdf", but the alert still said "report.pdf". It now shows the saved name. Applies on Windows and macOS.
