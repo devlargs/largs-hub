@@ -124,9 +124,18 @@ export function registerServicesIpc(deps: ServicesIpcDeps) {
     if (!services) return store.get("services");
     store.set("services", services);
 
-    // If the URL changed, destroy the old view so it gets recreated with the new URL
+    // If the URL changed, destroy the old view so it gets recreated with the new
+    // URL. Teardown clears main's active service, so the one on screen is asked
+    // back like clear-service-data does, or the content area stays blank (#172).
     if (old && old.url !== updated.url) {
+      const wasActive = getActiveServiceId() === updated.id;
       destroyServiceView(updated.id);
+      if (wasActive) {
+        deps.getUiView()?.webContents.send("context-menu-action", {
+          action: "show-service",
+          serviceId: updated.id,
+        });
+      }
     }
 
     // An icon that was replaced leaves its file behind otherwise (issue #70).
