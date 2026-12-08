@@ -1,6 +1,7 @@
 import { WebContentsView } from "electron";
 import { store } from "../store";
-import { serviceViews } from "./state";
+import { serviceViews, viewState } from "./state";
+import { shouldBlurOnLoad } from "./blurPolicy";
 import {
   APPLY_BLUR_SCRIPT,
   REMOVE_BLUR_SCRIPT,
@@ -59,4 +60,19 @@ export function refreshPrivacyOverlays() {
   for (const [serviceId, view] of serviceViews) {
     if (isPrivacyMode(serviceId)) applyPrivacyToView(view);
   }
+}
+
+// A new document has none of the injected overlays, so after every load put
+// back the ones that apply: the privacy cover, and the blur on the active view
+// of an unfocused window. Read from the store, since the `service` captured at
+// view creation goes stale after an edit.
+export function reapplyOverlaysOnLoad(view: WebContentsView, serviceId: string) {
+  if (isPrivacyMode(serviceId)) applyPrivacyToView(view);
+  const blur = shouldBlurOnLoad({
+    serviceId,
+    activeServiceId: viewState.activeServiceId,
+    windowFocused: viewState.windowFocused,
+    blurWhenInactive: isBlurWhenInactive(serviceId),
+  });
+  if (blur) applyBlurToView(view);
 }

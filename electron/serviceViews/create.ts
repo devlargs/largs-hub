@@ -20,7 +20,7 @@ import { sidebarServices } from "../shared/serviceVisibility";
 import { getDeps, partitionFor } from "./state";
 import { isFindBarOpen } from "./layout";
 import { ZOOM_KEYS, getServiceZoom, openFindBarFor, stepServiceZoom } from "./findZoom";
-import { applyPrivacyToView, isPrivacyMode } from "./overlays";
+import { reapplyOverlaysOnLoad } from "./overlays";
 import { attachCallPopupHandler } from "./callWindow";
 import { attachContextMenu } from "./contextMenu";
 import { attachPasscodeOffer } from "./passcodeOffer";
@@ -151,11 +151,8 @@ export function createServiceView(
 
   hookDownloadSession(view, partition);
 
-  // A navigation/reload drops the injected overlay, so re-apply it per load
-  // (read from the store — the captured `service` goes stale after an edit).
-  view.webContents.on("dom-ready", () => {
-    if (isPrivacyMode(service.id)) applyPrivacyToView(view);
-  });
+  // A navigation/reload drops the injected overlays, so re-apply them per load
+  view.webContents.on("dom-ready", () => reapplyOverlaysOnLoad(view, service.id));
 
   attachContextMenu(view, service.id);
   attachPasscodeOffer(view, service.id);

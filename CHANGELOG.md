@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **"Blur when inactive" now survives a page reload.** With the app window in the background, a blurred service whose page reloaded or moved to a new page (a page that refreshes itself, a sign-in redirect, the automatic retry of a page that failed to load) showed unblurred until you focused the window and left it again. The blur is now put back after every page load for as long as the window stays unfocused. Applies on Windows and macOS.
 
 ## [0.1.123] (2026-12-08)
 - **Turning a service's Notifications off now drops its count from the taskbar, Dock and tray.** The switch hid the service's badge in the sidebar, but the count it last reported stayed in the taskbar overlay (Windows), the Dock badge (macOS) and the tray icon, tooltip and menu, and for a hibernated service it stayed there until you opened it again. It now leaves those totals straight away, the same way hiding a service does. Applies on Windows and macOS.
