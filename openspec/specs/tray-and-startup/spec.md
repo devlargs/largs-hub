@@ -1,0 +1,99 @@
+# tray-and-startup Specification
+
+## Purpose
+
+Lets Largs Hub keep running out of the way in the notification area (Windows) or the menu bar (macOS), with a menu to reach services, and start by itself when the user signs in to the computer.
+
+## Requirements
+
+### Requirement: Tray icon only when needed
+
+The app SHALL show a tray icon (in the notification area on Windows, in the menu bar on macOS) only while "Close to tray" or "Minimize to tray" is on in Settings → General, and SHALL remove it when both are off. Both settings SHALL be off by default. Switching either setting SHALL take effect immediately. If the system can't create the tray icon, closing and minimizing MUST behave as if both settings were off, so the window never disappears with no way back.
+
+#### Scenario: Turning on Close to tray
+
+- **WHEN** the user turns on "Close to tray"
+- **THEN** the tray icon appears right away
+
+#### Scenario: Turning both off
+
+- **WHEN** the user turns off both "Close to tray" and "Minimize to tray"
+- **THEN** the tray icon disappears
+
+### Requirement: Close to tray
+
+The app SHALL, with "Close to tray" on and the tray icon present, hide the window instead of closing it when the user closes it, keeping services, unread counts and notifications running.
+
+#### Scenario: Closing with Close to tray
+
+- **WHEN** "Close to tray" is on and the user clicks the window's Close button
+- **THEN** the window is hidden and the app keeps running in the tray
+
+### Requirement: Minimize to tray
+
+The app SHALL, with "Minimize to tray" on and the tray icon present, hide the window instead of leaving it in the taskbar (Windows) or Dock (macOS) when the user minimizes it.
+
+#### Scenario: Minimizing with Minimize to tray
+
+- **WHEN** "Minimize to tray" is on and the user minimizes the window
+- **THEN** the window disappears from the taskbar or Dock and can be brought back from the tray icon
+
+### Requirement: Tray icon click
+
+The app SHALL restore, show and focus the window when the tray icon is clicked, un-minimizing it if needed.
+
+#### Scenario: Click to restore
+
+- **WHEN** the window is hidden to the tray and the user clicks the tray icon
+- **THEN** the window comes back and has focus
+
+### Requirement: Tray menu
+
+The app SHALL offer a tray menu with, in order: "Hide window" (window visible) or "Show window" (not visible); a separator and one entry per service that is neither disabled nor hidden, in sidebar order, labelled with its name and unread count when above zero (for example "Gmail (3)"), left out when there are none; then a separator and "Quit Largs Hub". Choosing a service SHALL show the window and switch to it.
+
+#### Scenario: Jump to a service
+
+- **WHEN** the user picks "Slack (2)" in the tray menu while the window is hidden
+- **THEN** the window is shown with Slack active
+
+#### Scenario: Disabled service
+
+- **WHEN** a service is disabled or hidden
+- **THEN** it is not listed in the tray menu
+
+### Requirement: Quitting from the tray
+
+The app SHALL quit completely when "Quit Largs Hub" is chosen in the tray menu, even with "Close to tray" on.
+
+#### Scenario: Quit with Close to tray on
+
+- **WHEN** "Close to tray" is on and the user chooses "Quit Largs Hub"
+- **THEN** the app exits instead of hiding the window
+
+### Requirement: Unread total on the tray icon
+
+The app SHALL show the total unread count of all services as a badge image on the tray icon when it is above zero, and the plain app icon otherwise. The tray tooltip SHALL read "Largs Hub" or "Largs Hub — <n> unread".
+
+#### Scenario: Unread messages
+
+- **WHEN** the services have 5 unread messages in total
+- **THEN** the tray icon shows a badge with 5 and the tooltip reads "Largs Hub — 5 unread"
+
+### Requirement: Launch at startup
+
+The app SHALL offer "Launch at startup" in Settings → General (off by default); turning it on SHALL register Largs Hub to open when the user signs in to Windows or to their Mac, and turning it off SHALL remove that registration. On Windows only, an installed build SHALL re-register its login entry at each start while the setting is on. When the setting changes on another computer signed in to the same account, it SHALL be applied here too.
+
+#### Scenario: Turning it on
+
+- **WHEN** the user turns on "Launch at startup" and later signs in to the computer
+- **THEN** Largs Hub opens by itself
+
+#### Scenario: Turning it off
+
+- **WHEN** the user turns off "Launch at startup"
+- **THEN** Largs Hub no longer opens at sign-in
+
+#### Scenario: Changed on another computer
+
+- **WHEN** "Launch at startup" is turned on on another computer signed in to the same account
+- **THEN** this computer registers itself to open at sign-in too

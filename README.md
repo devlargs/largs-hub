@@ -275,6 +275,7 @@ largs-hub/
 │   ├── types.ts              # The window.electronAPI interface
 │   ├── App.tsx
 │   └── index.css
+├── openspec/                 # OpenSpec config and baseline behaviour specs, one per capability
 ├── scripts/                  # Build helpers (macOS ad-hoc signing, changelog stamping, Electron support check)
 ├── test/                     # Vitest unit tests
 ├── assets/                   # App & service icons
