@@ -1,0 +1,17 @@
+{
+  "name": "largs-hub-website",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The Largs Hub website. Built and deployed on its own, separately from the desktop app.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8"
+  }
+}

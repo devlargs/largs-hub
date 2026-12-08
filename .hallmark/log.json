@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-12-02",
+    "macrostructure": "Split Studio",
+    "theme": "preserved (Catppuccin Mocha)",
+    "theme_axes": "dark / grotesk-sans display + system-sans body / cool-blue",
+    "genre": "modern-minimal",
+    "enrichment": "real product screenshots (no drawn chrome)",
+    "nav": "N9 edge-aligned",
+    "footer": "Ft5 statement",
+    "brief": "Largs Hub website - download-first landing page in website/ (Vite)"
+  },
+  {
     "date": "2026-09-01",
     "macrostructure": "Workbench",
     "theme": "preserved (Catppuccin Mocha/Latte)",

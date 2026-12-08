@@ -6,7 +6,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "dist-electron/**", "release/**", "node_modules/**"],
+    // website/ is its own Vite project, built by website.yml
+    ignores: ["dist/**", "dist-electron/**", "release/**", "node_modules/**", "website/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

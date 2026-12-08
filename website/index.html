@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Largs Hub · all your web apps in one window</title>
+    <meta
+      name="description"
+      content="Largs Hub is a free, open-source workspace browser for Windows and macOS. Gmail, WhatsApp, Messenger and any other web app in one window, each in its own isolated session."
+    />
+    <meta name="theme-color" content="#11111b" />
+    <meta property="og:title" content="Largs Hub" />
+    <meta
+      property="og:description"
+      content="All your web apps in one window. Free and open source, for Windows and macOS."
+    />
+    <meta
+      property="og:image"
+      content="https://github.com/user-attachments/assets/8d1ebad9-72c3-41ff-838a-b05d49f6fd82"
+    />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="wordmark" href="#top" aria-label="Largs Hub home">
+        <img src="/icon.png" alt="" width="28" height="28" />
+        <span>Largs Hub</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/devlargs/largs-hub">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <h1>Every web app you use, in one window.</h1>
+          <p class="lede">
+            Gmail, WhatsApp, Messenger, Google Chat and anything else with a URL, side by side in a
+            single desktop app. Each one keeps its own login, its own unread count and its own
+            settings.
+          </p>
+          <div class="downloads" data-downloads>
+            <a
+              class="btn btn-primary"
+              data-os="win"
+              href="https://github.com/devlargs/largs-hub/releases/latest/download/Largs%20Hub%20Setup.exe"
+              >Download for Windows</a
+            >
+            <a
+              class="btn"
+              data-os="mac-arm"
+              href="https://github.com/devlargs/largs-hub/releases/latest/download/Largs-Hub-arm64.dmg"
+              >macOS · Apple Silicon</a
+            >
+            <a
+              class="btn"
+              data-os="mac-x64"
+              href="https://github.com/devlargs/largs-hub/releases/latest/download/Largs-Hub-x64.dmg"
+              >macOS · Intel</a
+            >
+          </div>
+          <p class="fineprint">
+            <span data-version>Latest release</span> · Free and MIT licensed · Windows 10+ and macOS
+            13+
+          </p>
+        </div>
+        <figure class="shot hero-shot">
+          <img
+            src="https://github.com/user-attachments/assets/8d1ebad9-72c3-41ff-838a-b05d49f6fd82"
+            alt="The Largs Hub window: a sidebar of services on the left and the active web app filling the rest"
+            width="1919"
+            height="1032"
+            fetchpriority="high"
+          />
+        </figure>
+      </section>
+
+      <div id="features">
+        <section class="split">
+          <div class="split-copy">
+            <h2>Two Gmail accounts. No juggling.</h2>
+            <p>
+              Every service runs in its own browser session, so logins and cookies never mix. Add
+              the same app twice for work and personal and both stay signed in.
+            </p>
+            <p>
+              Pick a preset (Gmail, WhatsApp, Messenger, Google Chat, Google Messages, Letterboxd,
+              YouTube) or add any site by its address. Drag to reorder, set a custom icon, or hide a
+              service from the sidebar while it keeps running.
+            </p>
+          </div>
+          <figure class="shot">
+            <img
+              src="https://github.com/user-attachments/assets/6f1f53de-8fbe-45c7-a1f3-cf23ebebb38c"
+              alt="The Add Service screen with a grid of presets and a Custom option"
+              width="767"
+              height="760"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+
+        <section class="split split-flip">
+          <div class="split-copy">
+            <h2>Unread counts you can trust.</h2>
+            <p>
+              Largs Hub reads each app's real count, from Gmail's feed, from Messenger and
+              WhatsApp's pages, or from the window title, and shows it on the sidebar, the tray, and
+              the taskbar button on Windows or the Dock icon on macOS.
+            </p>
+            <p>
+              Idle services can hibernate to free memory. They reload on the next click, still
+              signed in.
+            </p>
+          </div>
+          <figure class="shot">
+            <img
+              src="https://github.com/user-attachments/assets/15848abc-a1db-4bbe-a63e-4aa60ae8f3ce"
+              alt="Several services in the sidebar, each with its unread badge"
+              width="1874"
+              height="1006"
+              loading="lazy"
+            />
+          </figure>
+        </section>
+
+        <section class="split">
+          <div class="split-copy">
+            <h2>Private when someone is looking over your shoulder.</h2>
+            <p>
+              Blur a service when the window loses focus, cover part of a page with a privacy
+              screen, or lock the whole workspace behind a master password: on launch, when you lock
+              your computer, after a while minimised, or from the sidebar.
+            </p>
+            <p>
+              Save PINs and passwords per service. Click into a sign-in box and they're offered
+              right there, typed key by key.
+            </p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Telemetry</dt>
+              <dd>None</dd>
+            </div>
+            <div>
+              <dt>Account</dt>
+              <dd>Optional</dd>
+            </div>
+            <div>
+              <dt>Passcodes, signed in</dt>
+              <dd>End to end encrypted</dd>
+            </div>
+            <div>
+              <dt>Locked workspace</dt>
+              <dd>Silent, no notification sounds</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="split split-flip">
+          <div class="split-copy">
+            <h2>Same workspace on your PC and your Mac.</h2>
+            <p>
+              Sign in with an email and password and your services, their order, icons and settings
+              follow you between Windows and macOS. One computer uses the account at a time; the
+              other locks until you take it back.
+            </p>
+            <p>Web app logins never sync. You sign in to each service once per computer.</p>
+          </div>
+          <div class="sync">
+            <div>
+              <h3>Syncs</h3>
+              <ul>
+                <li>Services, order, names and icons</li>
+                <li>General, download and privacy settings</li>
+                <li>Workspace lock and master password</li>
+                <li>Saved passcodes, end to end encrypted</li>
+                <li>Scheduled automations</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Stays on the computer</h3>
+              <ul>
+                <li>Web app logins and cookies</li>
+                <li>Where the window sits on screen</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="split">
+          <div class="split-copy">
+            <h2>Built for the keyboard.</h2>
+            <p>
+              Jump between services from anywhere, even while a web app has focus. Hold the modifier
+              to see the numbers in the sidebar.
+            </p>
+          </div>
+          <table class="keys">
+            <thead>
+              <tr>
+                <th scope="col">Action</th>
+                <th scope="col">Windows</th>
+                <th scope="col">macOS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Home</td>
+                <td><kbd>Ctrl</kbd> <kbd>1</kbd></td>
+                <td><kbd>Cmd</kbd> <kbd>1</kbd></td>
+              </tr>
+              <tr>
+                <td>Services 1–8</td>
+                <td><kbd>Ctrl</kbd> <kbd>2</kbd>–<kbd>9</kbd></td>
+                <td><kbd>Cmd</kbd> <kbd>2</kbd>–<kbd>9</kbd></td>
+              </tr>
+              <tr>
+                <td>Move a service</td>
+                <td><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td>
+                <td><kbd>Option</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td>
+              </tr>
+              <tr>
+                <td>Find in page</td>
+                <td><kbd>Ctrl</kbd> <kbd>F</kbd></td>
+                <td><kbd>Ctrl</kbd> <kbd>F</kbd></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="more" aria-labelledby="more-title">
+        <h2 id="more-title">And the rest of it</h2>
+        <ul class="more-list">
+          <li>
+            <h3>Link preview</h3>
+            <p>Open a link in an in-app popup, or copy the link of the page you're on.</p>
+          </li>
+          <li>
+            <h3>Downloads</h3>
+            <p>
+              Choose the folder, open files when they finish, and get a toast that shows the file in
+              File Explorer or Finder.
+            </p>
+          </li>
+          <li>
+            <h3>Tray and startup</h3>
+            <p>Close to the tray or menu bar, jump to any service from it, and launch at login.</p>
+          </li>
+          <li>
+            <h3>Messenger and WhatsApp automation</h3>
+            <p>Scheduled and interval messages, emoji bursts, random lists and call cycles.</p>
+          </li>
+          <li>
+            <h3>Updates that check themselves</h3>
+            <p>
+              New versions download from GitHub, are verified against their checksum, install and
+              reopen the app.
+            </p>
+          </li>
+          <li>
+            <h3>Debug mode</h3>
+            <p>Open DevTools on any service when you need to see what a page is doing.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="install" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Installing it</h2>
+        <p class="install-note">
+          The installers aren't code-signed yet, so Windows and macOS warn you the first time.
+          Here's how to get past it. You only do this once; updates install without the prompt.
+        </p>
+        <div class="install-grid">
+          <article>
+            <h3>Windows</h3>
+            <ol>
+              <li>Open <code>Largs Hub Setup.exe</code>.</li>
+              <li>
+                If you see "Windows protected your PC", choose <strong>More info</strong> then
+                <strong>Run anyway</strong>.
+              </li>
+              <li>
+                Still blocked? Right-click the file, <strong>Properties</strong>, tick
+                <strong>Unblock</strong>, and open it again.
+              </li>
+            </ol>
+          </article>
+          <article>
+            <h3>macOS</h3>
+            <ol>
+              <li>Open the <code>.dmg</code> and drag Largs Hub into Applications.</li>
+              <li>
+                The first time it's blocked, go to <strong>System Settings</strong> →
+                <strong>Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.
+              </li>
+              <li>
+                Or run once in Terminal:
+                <code class="block"
+                  >xattr -dr com.apple.quarantine "/Applications/Largs Hub.app"</code
+                >
+              </li>
+            </ol>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="statement">No telemetry. No subscription. No account required.</p>
+      <div class="footer-row">
+        <span>Largs Hub · MIT licensed · © Ralph Largo</span>
+        <span class="footer-links">
+          <a href="https://github.com/devlargs/largs-hub">Source</a>
+          <a href="https://github.com/devlargs/largs-hub/releases">Releases</a>
+          <a href="https://github.com/devlargs/largs-hub/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/devlargs/largs-hub/issues">Report an issue</a>
+        </span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

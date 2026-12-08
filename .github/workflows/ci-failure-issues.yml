@@ -12,7 +12,7 @@ on:
     # Workflow `name:` values to watch. Never list this workflow itself.
     # "Checks" is reusable (workflow_call) and reports through CI/Release, and
     # "Auto-assign issues" runs on issue events, so neither is listed here.
-    workflows: ["CI", "Release", "Electron support"]
+    workflows: ["CI", "Release", "Electron support", "Website"]
     types: [completed]
     # Branches to watch. Add more here, e.g. [main, release/*].
     branches: [main]

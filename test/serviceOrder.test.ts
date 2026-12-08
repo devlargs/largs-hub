@@ -42,6 +42,7 @@ describe("sortByName", () => {
       { name: "Messenger" },
       { name: "Google Chat" },
       { name: "Letterboxd" },
+      { name: "YouTube" },
     ];
     expect(names(sortByName(presets))).toEqual([
       "Discord",
@@ -57,6 +58,7 @@ describe("sortByName", () => {
       "Todo",
       "Twitter / X",
       "WhatsApp",
+      "YouTube",
     ]);
   });
 
