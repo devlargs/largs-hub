@@ -1,11 +1,11 @@
 import { getDoc, onSnapshot, serverTimestamp, setDoc, type Unsubscribe } from "firebase/firestore";
 import { decideReconcile } from "../cloudReconcile";
+import { isWorkspaceTooLarge } from "./workspaceSize";
 import type { WorkspaceChoice } from "../../store/cloud";
 import {
   cloud,
   engine,
   hasSyncedBefore,
-  MAX_WORKSPACE_BYTES,
   offlineOr,
   PUSH_TIMEOUT_MS,
   recordSynced,
@@ -124,7 +124,7 @@ export async function push(force: boolean): Promise<void> {
   try {
     const exported = await cloud().exportWorkspace();
     if (!exported || s.closed) return;
-    if (JSON.stringify(exported.workspace).length > MAX_WORKSPACE_BYTES) {
+    if (isWorkspaceTooLarge(exported.workspace)) {
       console.error("[cloud] Workspace is over the sync size limit; not pushed.");
       setState({ status: "error", error: "Your workspace is too large to sync." });
       return;

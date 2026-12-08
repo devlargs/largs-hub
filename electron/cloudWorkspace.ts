@@ -88,7 +88,8 @@ const _sameShape: (
   w: Omit<CloudWorkspace, "schemaVersion" | TranslatedKey>,
 ) => SyncedStoreFields = (w) => w;
 
-// Firestore's limit is 1 MiB per document; leave room for the doc's own fields.
+// Firestore's limit is 1 MiB per document, counted as UTF-8 bytes; leave room for the
+// doc's own fields. The renderer's push check (src/lib/cloud-sync/workspaceSize.ts) uses the same.
 export const MAX_WORKSPACE_BYTES = 900_000;
 
 // The store's defaults, used for a field the cloud copy is missing or has wrong.

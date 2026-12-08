@@ -19,7 +19,6 @@ import { useCloudStore } from "../../store/cloud";
 // these, and no subcollections): users/{uid} holds the workspace,
 // sessions/{uid} says which computer is using the account.
 
-export const MAX_WORKSPACE_BYTES = 900_000;
 export const CLAIM_TIMEOUT_MS = 10_000;
 export const PUSH_TIMEOUT_MS = 20_000;
 const RELEASE_TIMEOUT_MS = 3_000;

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **A workspace too large to sync now always says so.** The size check before pushing to your account counted characters instead of bytes, so a workspace with a lot of non-ASCII text (automation messages in Chinese, Japanese or Thai, or emoji) could pass it, be refused by the server and show "Couldn't save your workspace to your account." on every change. It now measures the workspace the way the server does and shows "Your workspace is too large to sync." Applies on Windows and macOS.
 - **Clicking the Dock icon brings back a window hidden to the menu bar.** With **Close to tray** or **Minimize to tray** on, closing or minimizing the window hid it to the menu bar, and clicking Largs Hub in the Dock afterwards did nothing; only the menu bar icon brought it back. A Dock click now shows and focuses the window, as other Mac apps do. macOS only: on Windows the notification area icon already restores it.
 - **A refused password reset no longer says a link is on its way.** When Firebase turns down a **Forgot password** request for a reason other than the email having no account, such as too many attempts, Settings → Account now shows the error (for example "Too many attempts. Try again in a few minutes.") instead of telling you a reset link is coming. An email with no account still gets the same neutral message, so the form never reveals who has an account. Applies on Windows and macOS.
 
