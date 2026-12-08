@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-09
+# Parked for a later decision: the behaviour to adopt hasn't been chosen, so
+# there is no spec delta yet. Remove this and add specs/ once it's decided.
+skip_specs: true

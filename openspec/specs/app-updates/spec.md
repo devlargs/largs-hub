@@ -41,12 +41,17 @@ The app SHALL offer an update only when the latest release's version (with or wi
 
 ### Requirement: Platform-specific update file
 
-The app SHALL pick the release file for the computer it runs on: on Windows the installer `.exe`; on macOS the `.dmg` built for this processor (`-arm64.dmg` on Apple silicon, `-x64.dmg` on Intel). When the release has no file for this computer, no update SHALL be offered. The file MUST be hosted on GitHub over HTTPS; otherwise the update is not offered.
+The app SHALL pick the release file for the computer it runs on: on Windows the installer `.exe`, the same one for every processor; on macOS the `.dmg` built for this processor (`-arm64.dmg` on Apple silicon, `-x64.dmg` on Intel). When the release has no file for this computer, no update SHALL be offered. The file MUST be hosted on GitHub over HTTPS; otherwise the update is not offered.
 
 #### Scenario: Apple silicon Mac
 
 - **WHEN** an update is checked on an Apple silicon Mac and the release has both DMGs
 - **THEN** the arm64 DMG is the one downloaded
+
+#### Scenario: Windows on Arm
+
+- **WHEN** an update is checked on a Windows on Arm computer
+- **THEN** the release's Windows installer is downloaded, the same file x64 computers get
 
 #### Scenario: Missing file for this platform
 

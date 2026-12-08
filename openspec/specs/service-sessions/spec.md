@@ -50,7 +50,7 @@ While a service's or sign-in popup's top-level page is on accounts.google.com, i
 
 ### Requirement: New services start signed in to Google
 
-When a service is added, the app SHALL copy the Google login (google.com and youtube.com sign-in cookies) into it before its page first loads, from the service the user most recently signed in to Google from while it is still signed in, else from the first other service signed in to Google. With none signed in, or if copying fails, the new service SHALL start signed out.
+When a service is added, the app SHALL copy the Google login (google.com and youtube.com sign-in cookies) into it before its page first loads, from the service the user most recently signed in to Google from while it is still signed in, else from the first other service signed in to Google. This SHALL happen for every new service, whatever website it is for, including custom services unrelated to Google. With none signed in, or if copying fails, the new service SHALL start signed out.
 
 #### Scenario: Adding Google Chat after Gmail
 
@@ -61,6 +61,11 @@ When a service is added, the app SHALL copy the Google login (google.com and you
 
 - **WHEN** two services are signed in to different Google accounts and the user most recently signed in from the second
 - **THEN** a newly added service starts signed in to the second service's account
+
+#### Scenario: Unrelated custom service
+
+- **WHEN** the user is signed in to Google in Gmail and adds a custom service for a site that has nothing to do with Google
+- **THEN** the new service also gets the Google login
 
 ### Requirement: Sign in with Google reuses the existing account
 
