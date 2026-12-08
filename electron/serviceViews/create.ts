@@ -30,7 +30,7 @@ import { attachRedditAppPromptBlocker } from "./redditAppPrompt";
 import { attachNavigationGuard } from "./navigationGuard";
 import { attachSignInPopups, signInPopupOptions } from "./signInPopup";
 import { attachGoogleLoginShare } from "./googleSignInShare";
-import { applyServiceSound, isServiceSilenced } from "./sound";
+import { applyServiceSound, isServiceAudioMuted } from "./sound";
 import { attachLoadRecovery } from "./loadRecovery";
 
 const SWITCH_MODIFIERS = switchModifiersFor(process.platform);
@@ -139,7 +139,7 @@ export function createServiceView(
   }
 
   // Apply mute state (the Sound switch, or a locked workspace — sound.ts)
-  if (isServiceSilenced(service.id)) {
+  if (isServiceAudioMuted(service.id)) {
     view.webContents.setAudioMuted(true);
   }
 

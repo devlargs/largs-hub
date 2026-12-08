@@ -37,6 +37,11 @@ export const serviceLastActive = new Map<string, number>();
 // the module that switches views.
 export const floatingVideos = new Map<string, { token: string; shown: boolean }>();
 
+// YouTube views whose video was floating when the workspace locked: the
+// player closes, but the video keeps playing in the hidden page and is still
+// heard until unlock (issue #201, sound.ts). Cleared on unlock.
+export const playingThroughLock = new Set<string>();
+
 export function isVideoFloating(serviceId: string): boolean {
   return floatingVideos.has(serviceId);
 }

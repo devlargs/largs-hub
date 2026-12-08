@@ -7,6 +7,7 @@ import {
   nextEnabled,
   nextHidden,
   nextMicrophoneAllowed,
+  isPageAudioMuted,
   isSoundSilenced,
   nextMuted,
   nextNotificationsEnabled,
@@ -195,5 +196,24 @@ describe("isSoundSilenced", () => {
   it("treats a service that isn't there as unmuted", () => {
     expect(isSoundSilenced(undefined, false)).toBe(false);
     expect(isSoundSilenced(undefined, true)).toBe(true);
+  });
+});
+
+// Page audio follows the same rule, except for a video that was floating when
+// the workspace locked: it plays on, and is heard, behind the lock (issue #201).
+describe("isPageAudioMuted", () => {
+  it("follows the Sound switch while unlocked", () => {
+    expect(isPageAudioMuted(service(), false, false)).toBe(false);
+    expect(isPageAudioMuted(service({ muted: true }), false, false)).toBe(true);
+  });
+
+  it("mutes every service while locked", () => {
+    expect(isPageAudioMuted(service(), true, false)).toBe(true);
+    expect(isPageAudioMuted(service({ muted: true }), true, false)).toBe(true);
+  });
+
+  it("lets a video playing through the lock be heard, unless its Sound is off", () => {
+    expect(isPageAudioMuted(service(), true, true)).toBe(false);
+    expect(isPageAudioMuted(service({ muted: true }), true, true)).toBe(true);
   });
 });

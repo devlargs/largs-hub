@@ -54,6 +54,18 @@ export const nextMuted = (s: Service): Partial<Service> => ({ muted: !s.muted })
 export const isSoundSilenced = (s: Service | undefined, locked: boolean): boolean =>
   locked || s?.muted === true;
 
+/**
+ * Whether a service's page audio is muted. Like isSoundSilenced, except that a
+ * YouTube video that was in the floating player when the workspace locked
+ * plays on, and is heard, behind the lock (issue #201). Its notifications stay
+ * silent: those follow isSoundSilenced.
+ */
+export const isPageAudioMuted = (
+  s: Service | undefined,
+  locked: boolean,
+  playsThroughLock: boolean,
+): boolean => s?.muted === true || (locked && !playsThroughLock);
+
 export const nextNotificationsEnabled = (s: Service): Partial<Service> => ({
   notificationsEnabled: s.notificationsEnabled === false,
 });

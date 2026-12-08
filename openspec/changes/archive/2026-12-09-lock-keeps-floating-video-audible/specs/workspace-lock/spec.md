@@ -1,0 +1,45 @@
+## MODIFIED Requirements
+
+### Requirement: Services are hidden and silent while locked
+
+While the workspace is locked, the app SHALL hide every service page, keep any service switched to hidden, and silence every service: no page audio, chimes or notification sounds, except the video that keeps playing through the lock. Keyboard shortcuts of the app (service switching, find, zoom) MUST do nothing behind the lock screen. A call already open in its own window SHALL keep its audio. Unlocking SHALL show the active service again and restore each service's own Sound setting.
+
+#### Scenario: Locking with a service on screen
+
+- **WHEN** the workspace locks while a service is shown
+- **THEN** the service page is hidden behind the lock screen and makes no sound
+
+#### Scenario: Unlocking
+
+- **WHEN** the user unlocks
+- **THEN** the active service is shown again and services whose Sound switch is on can play sound again
+
+### Requirement: Floating video player closes on lock
+
+When the workspace locks, the app SHALL close any floating YouTube player and put its video back in its page, where it keeps playing, and MUST NOT open a floating player while locked.
+
+#### Scenario: Locking while a video floats
+
+- **WHEN** the workspace locks while a YouTube video is in the floating player
+- **THEN** the floating player closes and nothing is shown above the lock screen
+
+## ADDED Requirements
+
+### Requirement: Floating video plays on through the lock
+
+A YouTube service whose video was in the floating player when the workspace locked SHALL keep its page audio while the lock lasts, unless its own Sound switch is off. Its notifications SHALL still be silent, and every other service SHALL stay silent.
+
+#### Scenario: Locking while a video floats
+
+- **WHEN** the workspace locks while a YouTube video plays in the floating player and the YouTube service's Sound switch is on
+- **THEN** the video can still be heard while locked, and every other service is silent
+
+#### Scenario: YouTube Sound switch off
+
+- **WHEN** the workspace locks while a video floats and the YouTube service's Sound switch is off
+- **THEN** the video is not heard
+
+#### Scenario: YouTube video that isn't floating
+
+- **WHEN** the workspace locks while a YouTube video plays in the YouTube service shown on screen
+- **THEN** the YouTube service is silenced like every other service

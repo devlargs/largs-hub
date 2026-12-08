@@ -1,7 +1,14 @@
 import { store, isInternalService } from "../store";
 import { showsWebView } from "../serviceFlags";
 import { clearNotificationCount } from "../notificationCounts";
-import { floatingVideos, getDeps, serviceLastActive, serviceViews, viewState } from "./state";
+import {
+  floatingVideos,
+  getDeps,
+  playingThroughLock,
+  serviceLastActive,
+  serviceViews,
+  viewState,
+} from "./state";
 import { getViewBounds } from "./layout";
 import {
   applyBlurToView,
@@ -32,12 +39,20 @@ import {
 
 export function setViewsSuppressed(suppressed: boolean) {
   viewState.viewsSuppressed = suppressed;
-  // A floating YouTube player would show the video on top of the lock screen
-  if (suppressed) exitAllFloatingVideos();
+  // A floating YouTube player would show the video on top of the lock screen,
+  // so it closes; the video plays on in its hidden page and stays audible
+  // until unlock (issue #201). Added to, not replaced: a second lock reason
+  // arriving while locked must not silence it.
+  if (suppressed) {
+    for (const serviceId of floatingVideos.keys()) playingThroughLock.add(serviceId);
+    exitAllFloatingVideos();
+  } else {
+    playingThroughLock.clear();
+  }
   // So would an open link preview, a native view above the app (issue #171)
   if (suppressed) getDeps()?.closeLinkPreview();
   setActiveViewVisible(!suppressed);
-  // Nothing behind the lock screen may chime either
+  // Nothing else behind the lock screen may make a sound, nor anything chime
   applySoundToAllViews();
   // Nor may a call cycle's popup show; automation itself keeps running
   setCallWindowsLocked(suppressed);
@@ -193,6 +208,7 @@ export function destroyServiceView(serviceId: string, options?: { clearCounts?: 
     serviceLastActive.delete(serviceId);
   }
   forgetFloatingVideo(serviceId);
+  playingThroughLock.delete(serviceId);
   // Close any in-app call window tied to this service's partition.
   closeCallWindowForTeardown(serviceId);
   if (options?.clearCounts) {
@@ -234,6 +250,7 @@ export function clearAllViewState() {
   serviceViews.clear();
   serviceLastActive.clear();
   floatingVideos.clear();
+  playingThroughLock.clear();
   viewState.activeServiceId = null;
 }
 

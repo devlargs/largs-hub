@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Service } from "../electron/shared/types";
 import {
+  floatingVideos,
   initServiceViews,
   getActiveServiceId,
   getServiceView,
@@ -11,6 +12,7 @@ import {
 import * as visibility from "../electron/serviceViews/visibility";
 import { APPLY_BLUR_SCRIPT, REMOVE_BLUR_SCRIPT } from "../electron/serviceViews/scripts";
 import { quietNotificationsScript } from "../electron/quietNotifications";
+import { isServiceAudioMuted } from "../electron/serviceViews/sound";
 
 // The glue that decides which service view is on screen (serviceViews/
 // visibility.ts). Views, the window and the store are fakes: the point is the
@@ -43,7 +45,10 @@ interface FakeView {
     isDestroyed: () => boolean;
     isCurrentlyAudible: () => boolean;
     executeJavaScript: ReturnType<typeof vi.fn>;
+    executeJavaScriptInIsolatedWorld: ReturnType<typeof vi.fn>;
+    getURL: () => string;
     setAudioMuted: ReturnType<typeof vi.fn>;
+    setBackgroundThrottling: ReturnType<typeof vi.fn>;
   };
 }
 
@@ -60,7 +65,10 @@ function fakeView(): FakeView {
       isDestroyed: () => false,
       isCurrentlyAudible: () => false,
       executeJavaScript: vi.fn(() => Promise.resolve()),
+      executeJavaScriptInIsolatedWorld: vi.fn(() => Promise.resolve()),
+      getURL: () => "about:blank",
       setAudioMuted: vi.fn(),
+      setBackgroundThrottling: vi.fn(),
     },
   };
   return view;
@@ -218,6 +226,57 @@ describe("suppression while locked", () => {
       quietNotificationsScript(false),
       true,
     );
+  });
+
+  // Issue #201: the video that was floating keeps playing, and is heard,
+  // behind the lock screen; nothing else is, and nothing chimes.
+  it("keeps a floating video audible while locked and silences the rest", () => {
+    storeData.services = [service("a"), service("yt", { url: "https://www.youtube.com" })];
+    visibility.showService("yt");
+    visibility.showService("a");
+    floatingVideos.set("yt", { token: "t", shown: false });
+
+    visibility.setViewsSuppressed(true);
+    expect(floatingVideos.size).toBe(0);
+    expect(viewOf("yt").webContents.setAudioMuted).toHaveBeenLastCalledWith(false);
+    expect(viewOf("a").webContents.setAudioMuted).toHaveBeenLastCalledWith(true);
+    expect(viewOf("yt").webContents.executeJavaScript).toHaveBeenLastCalledWith(
+      quietNotificationsScript(true),
+      true,
+    );
+
+    // A second lock reason arriving must not drop it
+    visibility.setViewsSuppressed(true);
+    expect(viewOf("yt").webContents.setAudioMuted).toHaveBeenLastCalledWith(false);
+
+    visibility.setViewsSuppressed(false);
+    expect(viewOf("yt").webContents.setAudioMuted).toHaveBeenLastCalledWith(false);
+    expect(viewOf("a").webContents.setAudioMuted).toHaveBeenLastCalledWith(false);
+
+    // The next lock, with nothing floating, silences YouTube too
+    visibility.setViewsSuppressed(true);
+    expect(viewOf("yt").webContents.setAudioMuted).toHaveBeenLastCalledWith(true);
+  });
+
+  it("keeps a floating video muted through the lock when its Sound switch is off", () => {
+    storeData.services = [service("a"), service("yt", { muted: true })];
+    visibility.showService("yt");
+    visibility.showService("a");
+    floatingVideos.set("yt", { token: "t", shown: false });
+    visibility.setViewsSuppressed(true);
+    expect(viewOf("yt").webContents.setAudioMuted).toHaveBeenLastCalledWith(true);
+  });
+
+  it("forgets a video playing through the lock when its view is closed", () => {
+    storeData.services = [service("a"), service("yt")];
+    visibility.showService("yt");
+    visibility.showService("a");
+    floatingVideos.set("yt", { token: "t", shown: false });
+    visibility.setViewsSuppressed(true);
+    expect(isServiceAudioMuted("yt")).toBe(false);
+    visibility.destroyServiceView("yt");
+    // A view created again while still locked starts muted
+    expect(isServiceAudioMuted("yt")).toBe(true);
   });
 
   // Issue #171: the preview is a native view above the app, so it would stay
