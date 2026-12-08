@@ -17,6 +17,7 @@ import {
 import { isDormantTask } from "../shared/automationTask";
 import { validateAutoStopMinutes, validateSpec } from "./validation";
 import { buildSendScript } from "./sendScripts";
+import { sendNowError } from "./sendNowResult";
 import {
   armAutoStop,
   clearAutoStop,
@@ -105,15 +106,8 @@ export function registerMessengerAutomation(deps: AutomationDeps): void {
       if (taskSpec.type === "sendChatMessage") {
         // Immediate one-off — never enters the task list
         const result = await inject(serviceId, buildSendScript(platform, taskSpec.message));
-        if (result !== "sent") {
-          return fail(
-            result === "no-input"
-              ? "Chat input not found — open a conversation first"
-              : result === "no-send-button"
-                ? "Send button not found"
-                : "Service is not loaded",
-          );
-        }
+        const error = sendNowError(result);
+        if (error) return fail(error);
         return { ok: true, tasks: publicTasks() };
       }
 

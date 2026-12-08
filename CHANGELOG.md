@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **"Send now" no longer blames an unloaded service when the page couldn't run the send.** If you sent a Messenger or WhatsApp message from the automation panel while the conversation page was reloading or navigating, the panel said "Service is not loaded" even though the service was open. It now says "Could not run in the page", the same wording the running task list uses. Applies on Windows and macOS.
 - **A scheduled message missed while the app was closed now says so.** When Largs Hub starts more than an hour after a Messenger or WhatsApp "Send at a time" message was due, it still doesn't send it, but the message no longer disappears without a word. It stays in that service's automation task list as "Missed while the app was closed — not sent" until you click Dismiss, even after another restart. A listed missed or unsent message doesn't count as running automation, so it doesn't keep the service from hibernating. Applies on Windows and macOS.
 
 ## [0.1.120] (2026-12-08)

@@ -66,7 +66,7 @@ The app SHALL offer the same six functions on both Messenger and WhatsApp, as ta
 
 ### Requirement: Sending a message
 
-The app SHALL send a message by typing it into the compose box of the conversation currently open in the service and clicking the page's send button, replacing anything already typed in the compose box, waiting up to about 2 seconds for each of those controls to appear. Messages SHALL be 1 to 5000 characters.
+The app SHALL send a message by typing it into the compose box of the conversation currently open in the service and clicking the page's send button, replacing anything already typed in the compose box, waiting up to about 2 seconds for each of those controls to appear. Messages SHALL be 1 to 5000 characters. When "Send now" fails because the page could not run the send (for example while it reloads or navigates), the panel SHALL show "Could not run in the page", and SHALL show "Service is not loaded" only when the service's page is gone.
 
 #### Scenario: Send now succeeds
 
@@ -83,6 +83,11 @@ The app SHALL send a message by typing it into the compose box of the conversati
 
 - **WHEN** the compose box is found but no send button appears
 - **THEN** the panel shows "Send button not found"
+
+#### Scenario: Page can't run the send
+
+- **WHEN** the user clicks Send while the service's page is loaded but can't run the send (it is reloading or navigating, or the send throws)
+- **THEN** the panel shows "Could not run in the page", not "Service is not loaded"
 
 #### Scenario: Message too long
 
