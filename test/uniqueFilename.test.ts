@@ -1,6 +1,6 @@
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { splitFilename, uniqueSavePath } from "../electron/uniqueFilename";
+import { savedFileName, splitFilename, uniqueSavePath } from "../electron/uniqueFilename";
 
 // A fake filesystem: every path in the set is treated as already existing.
 const existing = (...paths: string[]) => {
@@ -89,5 +89,15 @@ describe("uniqueSavePath", () => {
   it("preserves spaces and unicode in the name", () => {
     const exists = existing(at("/dl", "año nuevo.png"));
     expect(uniqueSavePath("/dl", "año nuevo.png", exists)).toBe(at("/dl", "año nuevo (1).png"));
+  });
+});
+
+describe("savedFileName", () => {
+  it("names the file as saved, not as suggested (issue #181)", () => {
+    expect(savedFileName(path.join("/dl", "report (1).pdf"), "report.pdf")).toBe("report (1).pdf");
+  });
+
+  it("falls back to the suggested name with no save path", () => {
+    expect(savedFileName("", "report.pdf")).toBe("report.pdf");
   });
 });

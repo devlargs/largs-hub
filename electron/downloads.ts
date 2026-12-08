@@ -6,7 +6,7 @@ import { type DownloadSource, formatDownloadLog } from "./downloadDiagnostics";
 // create.ts, which imports this file.
 import { noteViewDownload } from "./serviceViews/loadRecovery";
 import { store } from "./store";
-import { uniqueSavePath } from "./uniqueFilename";
+import { savedFileName, uniqueSavePath } from "./uniqueFilename";
 import {
   initDownloadToast,
   noteDownloadCompleted,
@@ -112,7 +112,11 @@ export function hookDownloadSession(view: WebContentsView, partition: string) {
         if (safe) void shell.openPath(savePath);
         else if (!openFolder) shell.showItemInFolder(savePath);
       }
-      noteDownloadCompleted(item.getFilename(), savePath, store.get("downloadAlertOnFinish"));
+      noteDownloadCompleted(
+        savedFileName(savePath, item.getFilename()),
+        savePath,
+        store.get("downloadAlertOnFinish"),
+      );
     });
   });
 }

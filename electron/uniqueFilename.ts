@@ -48,3 +48,12 @@ export function uniqueSavePath(
   // A thousand copies of one name: fall back rather than loop forever.
   return first;
 }
+
+/**
+ * The name to show for a finished download: the one it was saved under, which
+ * can differ from the site's suggested name (`item.getFilename()` doesn't
+ * follow `setSavePath`, so "report (1).pdf" would read "report.pdf", #181).
+ */
+export function savedFileName(savePath: string, suggestedName: string): string {
+  return savePath ? path.basename(savePath) : suggestedName;
+}
