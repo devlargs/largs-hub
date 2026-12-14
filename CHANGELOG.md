@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.126] (2026-12-14)
 - **The window no longer reopens off-screen after a monitor is disconnected.** Largs Hub reopened at the last place it was moved to without checking the screens connected now, so after unplugging a second monitor (or changing the screen layout or resolution) the window could open partly or completely off-screen, with no way to drag it back. At launch the window now checks that its title bar is reachable on a connected screen; if it isn't, it opens centred on the main screen, and maximized there if you'd left it maximized. A saved size larger than the screen, including one synced from a computer with a bigger screen, is reduced to fit. Applies on Windows and macOS.
 - **The automation panel now remembers a long emoji.** The Emoji tab accepts an emoji of up to 100 characters, but the panel only remembered one up to 32, so a few family or skin-tone emojis were enough for it to reopen with ❤️ instead, here and on your other computers through sync. The panel now remembers every emoji a burst accepts. Applies on Windows and macOS.
 - **A floating YouTube video keeps playing, and stays audible, when the workspace locks.** Locking the workspace while a video was in the floating player closed the player, as it should, but also muted YouTube along with every other service, so the video went on playing silently until you unlocked. The player still closes, but the video now keeps playing in the YouTube page and you keep hearing it until you pause it after unlocking (unless YouTube's **Sound** switch is off). Every other service stays silent while locked, and no notification makes a sound. Applies on Windows and macOS.
