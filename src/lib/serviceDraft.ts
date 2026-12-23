@@ -22,6 +22,7 @@ export const POPULAR_SERVICES: ServicePreset[] = sortByName([
   { name: "Notion", url: "https://www.notion.so", icon: "notion.png" },
   { name: "Todo", url: TASKS_URL, icon: "todo.svg" },
   { name: "Reddit", url: "https://reddit.com", icon: "reddit.png" },
+  { name: "Slack", url: "https://app.slack.com", icon: "slack.png" },
   { name: "LinkedIn", url: "https://linkedin.com", icon: "linkedin.png" },
   { name: "Messenger", url: "https://www.messenger.com", icon: "messenger.png" },
   { name: "Google Chat", url: "https://chat.google.com", icon: "googlechat.svg" },

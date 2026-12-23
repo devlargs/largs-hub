@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Slack is a preset again.** The add-a-service grid has a Slack tile, between Reddit and Todo, with its own icon, so adding Slack no longer means going through **Custom** and typing the address. Applies on Windows and macOS.
 
 ## [0.1.126] (2026-12-14)
 - **The window no longer reopens off-screen after a monitor is disconnected.** Largs Hub reopened at the last place it was moved to without checking the screens connected now, so after unplugging a second monitor (or changing the screen layout or resolution) the window could open partly or completely off-screen, with no way to drag it back. At launch the window now checks that its title bar is reachable on a connected screen; if it isn't, it opens centred on the main screen, and maximized there if you'd left it maximized. A saved size larger than the screen, including one synced from a computer with a bigger screen, is reduced to fit. Applies on Windows and macOS.

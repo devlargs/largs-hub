@@ -39,6 +39,17 @@ describe("presets", () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
   });
 
+  it("offers Slack between Reddit and Todo", () => {
+    const names = POPULAR_SERVICES.map((p) => p.name);
+    expect(POPULAR_SERVICES.find((p) => p.name === "Slack")).toEqual({
+      name: "Slack",
+      url: "https://app.slack.com",
+      icon: "slack.png",
+    });
+    expect(names.indexOf("Slack")).toBe(names.indexOf("Reddit") + 1);
+    expect(names.indexOf("Todo")).toBe(names.indexOf("Slack") + 1);
+  });
+
   it("filters by name, ignoring case", () => {
     expect(filterPresets("GOO").map((p) => p.name)).toEqual(["Google Chat", "Google Messages"]);
     expect(filterPresets("")).toHaveLength(POPULAR_SERVICES.length);
