@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.127] (2026-12-23)
 - **Slack is a preset again.** The add-a-service grid has a Slack tile, between Reddit and Todo, with its own icon, so adding Slack no longer means going through **Custom** and typing the address. Applies on Windows and macOS.
 
 ## [0.1.126] (2026-12-14)
