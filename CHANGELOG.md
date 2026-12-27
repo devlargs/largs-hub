@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- **Slack now shows an unread badge.** A new Slack message never put a count on the Slack icon, the taskbar button (Windows), the Dock icon (macOS) or the tray, because the app looked for the count in Slack's page title, which doesn't carry it. The app now reads the badges Slack shows in its own sidebar: direct messages, mentions in channels and thread replies. A channel that is only bold (new messages, none of them for you) still adds nothing. Applies on Windows and macOS.
 
 ## [0.1.127] (2026-12-23)
 - **Slack is a preset again.** The add-a-service grid has a Slack tile, between Reddit and Todo, with its own icon, so adding Slack no longer means going through **Custom** and typing the address. Applies on Windows and macOS.
