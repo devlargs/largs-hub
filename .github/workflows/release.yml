@@ -111,9 +111,11 @@ jobs:
               release/*.exe.blockmap
               release/latest.yml
           # One DMG per CPU (arm64 for Apple Silicon, x64 for Intel), built on
-          # the Apple Silicon runner. The in-app updater picks the one matching
-          # the Mac it runs on.
-          - os: macos-latest
+          # the Intel runner: GitHub's Apple Silicon ones (macos-latest) are at
+          # times never assigned, which cancels the build after 15 minutes and
+          # blocks the release. Either CPU can package and ad-hoc sign both. The
+          # in-app updater picks the one matching the Mac it runs on.
+          - os: macos-26-intel
             platform: mac
             files: |
               release/*.dmg

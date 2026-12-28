@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 - **No notifications while the workspace is locked.** Services kept showing desktop notifications behind the lock screen, only without a sound, so anyone at the computer could read who wrote and what. Now none appear while it's locked, whether by the master password or because your account is in use on another computer. Unread counts keep updating, and notifications come back as soon as you unlock; the ones that arrived while locked aren't shown later. Applies on Windows and macOS.
+- **New versions no longer get held up by a missing Mac build machine.** Releases for both platforms could stall when GitHub had no Apple Silicon machine free to build the macOS app. Both Mac downloads (Apple Silicon and Intel) are now built on an Intel machine instead; the app itself is unchanged.
 
 ## [0.1.129] (2026-12-27)
 - **Slack now shows an unread badge.** A new Slack message never put a count on the Slack icon, the taskbar button (Windows), the Dock icon (macOS) or the tray, because the app looked for the count in Slack's page title, which doesn't carry it. The app now reads the badges Slack shows in its own sidebar: direct messages, mentions in channels and thread replies. A channel that is only bold (new messages, none of them for you) still adds nothing. Applies on Windows and macOS.
