@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [0.1.130] (2026-12-28)
 - **No notifications while the workspace is locked.** Services kept showing desktop notifications behind the lock screen, only without a sound, so anyone at the computer could read who wrote and what. Now none appear while it's locked, whether by the master password or because your account is in use on another computer. Unread counts keep updating, and notifications come back as soon as you unlock; the ones that arrived while locked aren't shown later. Applies on Windows and macOS.
 - **New versions no longer get held up by a missing Mac build machine.** Releases for both platforms could stall when GitHub had no Apple Silicon machine free to build the macOS app. Both Mac downloads (Apple Silicon and Intel) are now built on an Intel machine instead; the app itself is unchanged.
 
