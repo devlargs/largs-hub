@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isDeviceAllowed,
   isPermissionAllowed,
+  isPermissionRequestAllowed,
   isServiceOrigin,
 } from "../electron/servicePermissions";
 import type { Service } from "../electron/shared/types";
@@ -41,6 +42,26 @@ describe("isPermissionAllowed", () => {
   it("denies anything else, and everything for a service that's gone", () => {
     expect(isPermissionAllowed(service(), "geolocation", SELF)).toBe(false);
     expect(isPermissionAllowed(undefined, "notifications", SELF)).toBe(false);
+  });
+});
+
+describe("isPermissionRequestAllowed", () => {
+  const request = (permission: string, locked: boolean, s = service()) =>
+    isPermissionRequestAllowed(s, permission, SELF, [], locked);
+
+  it("refuses notifications while locked, whatever the switch says", () => {
+    expect(request("notifications", true)).toBe(false);
+    expect(request("notifications", true, service({ notificationsEnabled: true }))).toBe(false);
+  });
+
+  it("follows the Notifications switch while unlocked", () => {
+    expect(request("notifications", false)).toBe(true);
+    expect(request("notifications", false, service({ notificationsEnabled: false }))).toBe(false);
+  });
+
+  it("leaves other permissions to the usual rules while locked", () => {
+    expect(request("fullscreen", true)).toBe(true);
+    expect(request("geolocation", true)).toBe(false);
   });
 });
 

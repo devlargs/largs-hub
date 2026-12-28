@@ -87,7 +87,7 @@ Adding any main↔renderer capability touches three places, which must be kept c
 Service views live in `electron/serviceViews/`, one module per responsibility, with `index.ts` re-exporting the public API (the rest of `electron/` imports from `./serviceViews`, not from a file inside it; tests may reach in):
 
 - `state.ts` — shared runtime state (the view map, `viewState.activeServiceId`/`windowFocused`/`viewsSuppressed`, idle timestamps) and the deps `main.ts` injects via `initServiceViews`
-- `create.ts` — `createServiceView`: session partition, the Chrome identity (via `chromeIdentity.ts`), permission handlers, per-load re-injection, keyboard shortcuts, `setWindowOpenHandler`
+- `create.ts` — `createServiceView`: session partition, the Chrome identity (via `chromeIdentity.ts`), permission handlers (`permissions.ts`), per-load re-injection, keyboard shortcuts, `setWindowOpenHandler`
 - `visibility.ts` — `showService`/`hideActiveService`, suppression while the workspace is locked, window focus/blur, view teardown and preloading
 - `hibernation.ts` — the idle-view sweep (`hibernationPolicy.ts` decides)
 - `layout.ts` — view bounds, the find-bar strip, the automation split

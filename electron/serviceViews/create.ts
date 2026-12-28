@@ -8,7 +8,6 @@ import { trackGoogleSignIns } from "../googleLoginShare";
 import { messengerAdapter } from "../badge-adapters/messenger";
 import { applyAutomationThrottling } from "./automationThrottling";
 import { DEFAULT_ZOOM } from "../zoom";
-import { isPermissionAllowed } from "../servicePermissions";
 import {
   applyChromeIdentity,
   applyChromeIdentityToSession,
@@ -24,6 +23,7 @@ import { reapplyOverlaysOnLoad } from "./overlays";
 import { attachCallPopupHandler } from "./callWindow";
 import { attachContextMenu } from "./contextMenu";
 import { attachPasscodeOffer } from "./passcodeOffer";
+import { attachPermissionPolicy } from "./permissions";
 import { attachBadgeExtraction } from "./polling";
 import { attachPhoneStatus } from "./phoneStatus";
 import { attachRedditAppPromptBlocker } from "./redditAppPrompt";
@@ -102,28 +102,7 @@ export function createServiceView(
     });
   });
 
-  // Deny-by-default permission policy (servicePermissions.ts). Both handlers
-  // read the service from the store on every call rather than this captured
-  // copy, so flipping its Notifications, Microphone or Camera switch takes
-  // effect at once: Chromium asks the check handler before it shows each
-  // notification. They judge the frame that's asking, not the service's URL,
-  // so an auth page or third-party iframe in the view can't use the service's
-  // camera and mic grant (issue #114). The session is shared with the call
-  // window, which goes through the same handlers. Setting the handlers is
-  // idempotent per session, so calling it again on view recreation is safe.
-  const liveService = () => store.get("services").find((s) => s.id === service.id);
-  view.webContents.session.setPermissionRequestHandler((_wc, permission, callback, details) => {
-    const mediaTypes = "mediaTypes" in details ? (details.mediaTypes ?? []) : [];
-    callback(isPermissionAllowed(liveService(), permission, details.requestingUrl, mediaTypes));
-  });
-  view.webContents.session.setPermissionCheckHandler((_wc, permission, requestingOrigin, details) =>
-    isPermissionAllowed(
-      liveService(),
-      permission,
-      requestingOrigin,
-      details.mediaType ? [details.mediaType] : [],
-    ),
-  );
+  attachPermissionPolicy(view.webContents.session, service.id);
 
   // Messenger/Facebook calls reopen in an in-app call window (callWindow.ts).
   const isCallService = messengerAdapter.matches(serviceHost);

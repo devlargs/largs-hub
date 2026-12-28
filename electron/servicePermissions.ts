@@ -107,3 +107,22 @@ export function isPermissionAllowed(
       return false;
   }
 }
+
+/**
+ * The answer to a permission *request*. Same as isPermissionAllowed, except
+ * that notifications are refused while the workspace is locked. Electron makes
+ * this request each time it is about to show a web notification, so refusing
+ * drops that one. What the page reads as its permission comes from the check,
+ * which must not depend on the lock: a page loaded behind the lock screen
+ * would see "denied" and could give up on notifications until a reload.
+ */
+export function isPermissionRequestAllowed(
+  service: Service | undefined,
+  permission: string,
+  requestingUrl: string,
+  mediaTypes: readonly string[],
+  locked: boolean,
+): boolean {
+  if (locked && permission === "notifications") return false;
+  return isPermissionAllowed(service, permission, requestingUrl, mediaTypes);
+}

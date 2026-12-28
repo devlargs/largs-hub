@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { quietNotificationsScript } from "../electron/quietNotifications";
 
 // A stand-in page: records what reaches the real Notification constructor and
@@ -66,5 +66,19 @@ describe("quietNotificationsScript", () => {
     expect(Wrapped.permission).toBe("granted");
     await expect(Wrapped.requestPermission()).resolves.toBe("granted");
     expect(page.notify("x")).toBeInstanceOf(page.Notification);
+  });
+
+  // While locked the app refuses the request itself (serviceViews/permissions.ts)
+  it("answers requestPermission itself once granted, and asks otherwise", async () => {
+    const page = fakePage();
+    page.Notification.requestPermission = () => Promise.resolve("denied");
+    page.run(quietNotificationsScript(true));
+    const Wrapped = page.window.Notification as unknown as typeof globalThis.Notification;
+    const callback = vi.fn();
+    await expect(Wrapped.requestPermission(callback)).resolves.toBe("granted");
+    expect(callback).toHaveBeenCalledWith("granted");
+
+    page.Notification.permission = "denied";
+    await expect(Wrapped.requestPermission()).resolves.toBe("denied");
   });
 });

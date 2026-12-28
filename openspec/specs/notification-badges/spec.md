@@ -238,7 +238,7 @@ The app SHALL refuse a service's pages the notification permission while that se
 
 ### Requirement: Sound switch and lock silence a service
 
-While a service's Sound switch is off, or while the workspace is locked, the app SHALL mute the service page's own audio and SHALL make every native notification it shows silent (no operating-system notification sound), without reloading the page. Turning Sound back on, or unlocking, SHALL restore both. Call windows already open SHALL keep their audio.
+While a service's Sound switch is off, the app SHALL mute the service page's own audio and SHALL make every native notification it shows silent (no operating-system notification sound), without reloading the page. While the workspace is locked, the app SHALL mute the service page's own audio and show none of its notifications. Turning Sound back on, or unlocking, SHALL restore both. Call windows already open SHALL keep their audio.
 
 #### Scenario: Sound off
 
@@ -248,7 +248,7 @@ While a service's Sound switch is off, or while the workspace is locked, the app
 #### Scenario: Workspace locks
 
 - **WHEN** the workspace locks
-- **THEN** every service is muted and its notifications become silent until the workspace is unlocked
+- **THEN** every service is muted and shows no notifications until the workspace is unlocked
 
 #### Scenario: Sound toggled without reload
 

@@ -30,6 +30,14 @@ export function quietNotificationsScript(silent: boolean): string {
       constructor(title, options) {
         super(title, quiet(options));
       }
+      // Asking reaches the same handler that drops notifications while the
+      // workspace is locked (serviceViews/permissions.ts), so a page that
+      // already has the permission is answered here, or it would hear "denied".
+      static requestPermission(callback) {
+        if (Native.permission !== "granted") return Native.requestPermission(callback);
+        if (typeof callback === "function") callback("granted");
+        return Promise.resolve("granted");
+      }
     }
     w.Notification = Notification;
   }
